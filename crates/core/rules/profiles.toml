@@ -1,0 +1,43 @@
+# Built-in profiles: lists of the same changes the pages offer.
+
+[[profile]]
+id = "safe"
+name = { es = "Seguro", en = "Safe" }
+info = { es = "Publicidad y comentarios; no cambia funciones del sistema.", en = "Adverts and feedback; no system features change." }
+changes = [{ privacy = { id = "advertising-id", private = true } }, { privacy = { id = "feedback", private = true } }, { privacy = { id = "start-suggestions", private = true } }, { privacy = { id = "lockscreen-ads", private = true } }, { privacy = { id = "settings-ads", private = true } }, { privacy = { id = "promoted-apps", private = true } }]
+
+[[profile]]
+id = "balanced"
+name = { es = "Equilibrado", en = "Balanced" }
+info = { es = "Publicidad, contenido promocional y apps en segundo plano.", en = "Adverts, promotions and background apps." }
+changes = [{ privacy = { id = "advertising-id", private = true } }, { privacy = { id = "feedback", private = true } }, { privacy = { id = "start-suggestions", private = true } }, { privacy = { id = "lockscreen-ads", private = true } }, { privacy = { id = "settings-ads", private = true } }, { privacy = { id = "promoted-apps", private = true } }, { privacy = { id = "tailored-experiences", private = true } }, { privacy = { id = "widgets", private = true } }, { privacy = { id = "news-interests", private = true } }, { privacy = { id = "background-apps", private = true } }, { privacy = { id = "spotlight", private = true } }]
+
+[[profile]]
+id = "privacy"
+name = { es = "Privacidad", en = "Privacy" }
+info = { es = "Reduce los datos opcionales y la personalización en línea.", en = "Cuts optional data and online personalization." }
+changes = [{ privacy = { id = "advertising-id", private = true } }, { privacy = { id = "feedback", private = true } }, { privacy = { id = "start-suggestions", private = true } }, { privacy = { id = "lockscreen-ads", private = true } }, { privacy = { id = "settings-ads", private = true } }, { privacy = { id = "promoted-apps", private = true } }, { privacy = { id = "diagnostic-data", private = true } }, { privacy = { id = "tailored-experiences", private = true } }, { privacy = { id = "activity-history", private = true } }, { privacy = { id = "app-launch-tracking", private = true } }, { privacy = { id = "web-search", private = true } }, { privacy = { id = "typing", private = true } }, { privacy = { id = "online-speech", private = true } }, { privacy = { id = "sync-settings", private = true } }, { privacy = { id = "edge-diagnostics", private = true } }, { privacy = { id = "edge-suggestions", private = true } }, { privacy = { id = "recall", private = true } }, { privacy = { id = "click-to-do", private = true } }]
+
+[[profile]]
+id = "gaming"
+name = { es = "Gaming", en = "Gaming" }
+info = { es = "Plan de alto rendimiento y sin sugerencias. No toca Xbox, Steam ni controladores.", en = "High performance plan and no suggestions. Leaves Xbox, Steam and drivers alone." }
+changes = [{ power = { scheme = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" } }, { privacy = { id = "start-suggestions", private = true } }, { privacy = { id = "lockscreen-ads", private = true } }, { privacy = { id = "settings-ads", private = true } }, { privacy = { id = "promoted-apps", private = true } }]
+
+[[profile]]
+id = "development"
+name = { es = "Desarrollo", en = "Development" }
+info = { es = "Publicidad fuera; conserva WSL, Docker, Hyper-V y la virtualización.", en = "Removes adverts; keeps WSL, Docker, Hyper-V and virtualization." }
+changes = [{ privacy = { id = "advertising-id", private = true } }, { privacy = { id = "feedback", private = true } }, { privacy = { id = "start-suggestions", private = true } }, { privacy = { id = "lockscreen-ads", private = true } }, { privacy = { id = "settings-ads", private = true } }, { privacy = { id = "promoted-apps", private = true } }, { privacy = { id = "web-search", private = true } }]
+
+[[profile]]
+id = "laptop"
+name = { es = "Portátil", en = "Laptop" }
+info = { es = "Plan de ahorro de energía y menos actividad en segundo plano.", en = "Power saver plan and less background activity." }
+changes = [{ power = { scheme = "a1841308-3541-4fab-bc81-f71556f20b4a" } }, { privacy = { id = "background-apps", private = true } }, { privacy = { id = "widgets", private = true } }, { privacy = { id = "news-interests", private = true } }, { privacy = { id = "spotlight", private = true } }]
+
+[[profile]]
+id = "advanced"
+name = { es = "Avanzado", en = "Advanced" }
+info = { es = "Todo lo anterior de privacidad, permisos de ubicación y servicios opcionales. Lee cada línea.", en = "All privacy above, location access and optional services. Read every line." }
+changes = [{ privacy = { id = "advertising-id", private = true } }, { privacy = { id = "feedback", private = true } }, { privacy = { id = "start-suggestions", private = true } }, { privacy = { id = "lockscreen-ads", private = true } }, { privacy = { id = "settings-ads", private = true } }, { privacy = { id = "promoted-apps", private = true } }, { privacy = { id = "diagnostic-data", private = true } }, { privacy = { id = "tailored-experiences", private = true } }, { privacy = { id = "activity-history", private = true } }, { privacy = { id = "app-launch-tracking", private = true } }, { privacy = { id = "web-search", private = true } }, { privacy = { id = "typing", private = true } }, { privacy = { id = "online-speech", private = true } }, { privacy = { id = "sync-settings", private = true } }, { privacy = { id = "edge-diagnostics", private = true } }, { privacy = { id = "edge-suggestions", private = true } }, { privacy = { id = "recall", private = true } }, { privacy = { id = "click-to-do", private = true } }, { privacy = { id = "error-reporting", private = true } }, { privacy = { id = "location", private = true } }, { privacy = { id = "copilot", private = true } }, { privacy = { id = "widgets", private = true } }, { privacy = { id = "news-interests", private = true } }, { privacy = { id = "background-apps", private = true } }, { service = { name = "DiagTrack", start = 3 } }, { service = { name = "MapsBroker", start = 3 } }, { service = { name = "RetailDemo", start = 4 } }, { service = { name = "RemoteRegistry", start = 4 } }]

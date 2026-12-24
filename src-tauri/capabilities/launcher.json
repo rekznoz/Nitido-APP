@@ -1,0 +1,18 @@
+{
+  "identifier": "launcher",
+  "description": "The full screen launcher: listing and opening applications and keeping its own layout. Nothing else.",
+  "windows": [
+    "launcher"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-get-settings",
+    "allow-launcher-config",
+    "allow-launcher-apps",
+    "allow-launcher-icons",
+    "allow-launcher-launch",
+    "allow-close-launcher",
+    "allow-save-layout"
+  ]
+}

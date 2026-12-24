@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-exclusions"
+description = "Enables the exclusions command without any pre-configured scope."
+commands.allow = ["exclusions"]
+
+[[permission]]
+identifier = "deny-exclusions"
+description = "Denies the exclusions command without any pre-configured scope."
+commands.deny = ["exclusions"]

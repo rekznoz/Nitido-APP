@@ -1,0 +1,187 @@
+# Appearance settings, in the same format as privacy.toml.
+
+[[setting]]
+id = "dark-theme"
+category = "look-theme"
+risk = "low"
+restart = false
+name = { es = "Tema oscuro", en = "Dark theme" }
+description = { es = "Usa el tema oscuro en aplicaciones y en Windows.", en = "Uses the dark theme in apps and Windows." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Apagado deja el tema claro.", en = "Off leaves the light theme." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', name = "AppsUseLightTheme", private = 0, default = 1 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', name = "SystemUsesLightTheme", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "no-transparency"
+category = "look-theme"
+risk = "low"
+restart = false
+name = { es = "Desactivar transparencias", en = "Turn off transparency" }
+description = { es = "Fondos opacos en la barra de tareas y los menús.", en = "Opaque taskbar and menus." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Menos efectos visuales.", en = "Fewer visual effects." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', name = "EnableTransparency", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "no-taskbar-animations"
+category = "look-theme"
+risk = "low"
+restart = true
+name = { es = "Desactivar animaciones de la barra de tareas", en = "Turn off taskbar animations" }
+description = { es = "La barra de tareas cambia sin animación.", en = "The taskbar changes without animation." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "El resto de animaciones se ajusta en Accesibilidad.", en = "Other animations are set under Accessibility." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "TaskbarAnimations", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "taskbar-left"
+category = "look-taskbar"
+risk = "low"
+restart = false
+min_build = 22000
+name = { es = "Barra de tareas a la izquierda", en = "Taskbar aligned left" }
+description = { es = "Coloca Inicio a la izquierda.", en = "Puts Start on the left." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "TaskbarAl", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "hide-task-view"
+category = "look-taskbar"
+risk = "low"
+restart = false
+name = { es = "Ocultar Vista de tareas", en = "Hide Task View" }
+description = { es = "Quita el botón de la barra de tareas.", en = "Removes the taskbar button." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Win+Tab sigue funcionando.", en = "Win+Tab still works." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "ShowTaskViewButton", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "hide-search"
+category = "look-taskbar"
+risk = "low"
+restart = true
+name = { es = "Ocultar la búsqueda", en = "Hide search" }
+description = { es = "Quita el cuadro de búsqueda de la barra de tareas.", en = "Removes the taskbar search box." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Se puede buscar escribiendo en Inicio.", en = "You can still search by typing in Start." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Search', name = "SearchboxTaskbarMode", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "clock-seconds"
+category = "look-taskbar"
+risk = "low"
+restart = true
+name = { es = "Segundos en el reloj", en = "Seconds on the clock" }
+description = { es = "Muestra los segundos.", en = "Shows seconds." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Actualiza el reloj cada segundo.", en = "Redraws the clock every second." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "ShowSecondsInSystemClock", private = 1, default = 0 },
+]
+
+[[setting]]
+id = "end-task"
+category = "look-taskbar"
+risk = "low"
+restart = false
+min_build = 22631
+name = { es = "Finalizar tarea en la barra", en = "End task on the taskbar" }
+description = { es = "Añade «Finalizar tarea» al menú de cada icono.", en = "Adds “End task” to each icon's menu." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Cerrar así puede perder trabajo sin guardar.", en = "Closing this way can lose unsaved work." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings', name = "TaskbarEndTask", private = 1, default = 0 },
+]
+
+[[setting]]
+id = "show-extensions"
+category = "look-explorer"
+risk = "low"
+restart = true
+name = { es = "Mostrar extensiones", en = "Show file extensions" }
+description = { es = "El Explorador muestra .exe, .pdf…", en = "Explorer shows .exe, .pdf…" }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Ayuda a reconocer archivos engañosos.", en = "Helps spot misleading files." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "HideFileExt", private = 0, default = 1 },
+]
+
+[[setting]]
+id = "show-hidden"
+category = "look-explorer"
+risk = "low"
+restart = true
+name = { es = "Mostrar archivos ocultos", en = "Show hidden files" }
+description = { es = "El Explorador muestra los ocultos.", en = "Explorer shows hidden items." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "No muestra los protegidos del sistema.", en = "Protected system files stay hidden." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "Hidden", private = 1, default = 2 },
+]
+
+[[setting]]
+id = "this-pc"
+category = "look-explorer"
+risk = "low"
+restart = true
+name = { es = "Abrir en «Este equipo»", en = "Open to This PC" }
+description = { es = "El Explorador empieza en las unidades.", en = "Explorer starts at the drives." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "LaunchTo", private = 1, default = 2 },
+]
+
+[[setting]]
+id = "compact-view"
+category = "look-explorer"
+risk = "low"
+restart = true
+min_build = 22000
+name = { es = "Vista compacta", en = "Compact view" }
+description = { es = "Menos espacio entre elementos.", en = "Less space between items." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Menos cómodo al tacto.", en = "Harder to use by touch." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "UseCompactMode", private = 1, default = 0 },
+]
+
+[[setting]]
+id = "no-setup-nags"
+category = "look-notifications"
+risk = "low"
+restart = false
+name = { es = "Sin avisos de «termina de configurar»", en = "No “finish setting up” prompts" }
+description = { es = "Quita las pantallas que ofrecen servicios tras actualizar.", en = "Removes the screens offering services after updates." }
+affects = { es = "Apariencia.", en = "Appearance." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.", en = "Value written by Settings or Explorer; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement', name = "ScoobeSystemSettingEnabled", private = 0, default = 1 },
+]

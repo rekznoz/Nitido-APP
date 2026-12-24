@@ -1,0 +1,275 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Button, Card, cn, Dialog } from "../components/ui";
+import { api, type Disk, type Driver, type MaintenanceStatus, type Network, type Recurring, type Repair, type UpdateResult } from "../lib/api";
+import { size } from "../lib/format";
+import { useStore, useT } from "../lib/store";
+
+const tabs = ["repair", "disks", "errors", "update", "drivers", "network"] as const;
+
+/** Loads when first shown; `undefined` while loading. */
+function useLoad<T>(load: () => Promise<T>) {
+  const fail = useStore((s) => s.fail);
+  const [value, setValue] = useState<T>();
+  useEffect(() => { load().then(setValue).catch(fail); }, [load, fail]);
+  return value;
+}
+
+function Action({ title, info, children }: { title: string; info: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 border-t border-border py-2">
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">{title}</div>
+        <div className="text-muted">{info}</div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+type Start = (repair: Repair) => void;
+
+function Repairs({ start, busy }: { start: Start; busy: boolean }) {
+  const t = useT();
+  const fail = useStore((s) => s.fail);
+  return (
+    <>
+      <Card>
+        <p className="mb-1 text-muted">{t("maint.consoleNote")}</p>
+        {(["sfcVerify", "sfcScan", "dismScan", "dismRestore"] as const).map((id) => (
+          <Action key={id} title={t(`maint.${id}`)} info={t(`maint.${id}Info`)}>
+            <Button disabled={busy} onClick={() => start(id)}>{t("maint.run")}</Button>
+          </Action>
+        ))}
+      </Card>
+      <Card>
+        <Action title={t("maint.restorePoint")} info={t("maint.restorePointInfo")}>
+          <Button disabled={busy} onClick={() => start("restorePoint")}>{t("maint.create")}</Button>
+        </Action>
+        {(["restore", "protection", "troubleshoot"] as const).map((id) => (
+          <Action key={id} title={t(`maint.${id}`)} info={t(`maint.${id}Info`)}>
+            <Button onClick={() => api.openWindowsTool(id).catch(fail)}>{t("maint.open")}</Button>
+          </Action>
+        ))}
+      </Card>
+    </>
+  );
+}
+
+function Disks({ status, start, busy }: { status: MaintenanceStatus; start: Start; busy: boolean }) {
+  const t = useT();
+  const language = useStore((s) => s.settings.language);
+  const disks = useLoad<Disk[]>(api.diskHealth);
+  return (
+    <>
+      <Card>
+        <h3 className="mb-1 font-semibold">{t("maint.health")}</h3>
+        <p className="text-muted">{t("maint.healthNote")}</p>
+        {!disks ? <p>{t("loading")}</p> : disks.map((disk, index) => (
+          <div key={index} className="flex gap-3 border-t border-border py-1.5">
+            <span className="min-w-0 flex-1">{disk.name} <span className="text-muted">· {disk.media.toUpperCase()} · {size(disk.bytes, language)}</span></span>
+            <span className={disk.health === "healthy" ? "text-muted" : "font-semibold text-amber-500"}>{t(`maint.${disk.health}`)}</span>
+          </div>
+        ))}
+      </Card>
+      <Card>
+        {status.volumes.map((volume) => (
+          <Action key={volume.drive} title={`${volume.drive} ${volume.file_system}`} info={t("maint.volumeInfo")}>
+            <Button disabled={busy || volume.file_system !== "NTFS"} onClick={() => start({ checkDisk: { drive: volume.drive } })}>{t("maint.check")}</Button>
+            <Button disabled={busy} onClick={() => start({ optimize: { drive: volume.drive } })}>{t("maint.optimize")}</Button>
+          </Action>
+        ))}
+      </Card>
+    </>
+  );
+}
+
+function Errors() {
+  const t = useT();
+  const language = useStore((s) => s.settings.language);
+  const errors = useLoad<Recurring[]>(api.recurringErrors);
+  if (!errors) return <p className="text-muted">{t("loading")}</p>;
+  return (
+    <Card>
+      <p className="text-muted">{t("maint.errorsNote")}</p>
+      {errors.length === 0 && <p>{t("maint.noErrors")}</p>}
+      {errors.map((e) => (
+        <div key={`${e.log}${e.provider}${e.event}`} className="border-t border-border py-2">
+          <div className="font-semibold">{e.provider} · {e.event}{e.critical && <span className="text-amber-500"> · {t("maint.critical")}</span>}</div>
+          <div className="text-muted">{e.log} · {t("maint.times", { n: e.count })} · {new Date(e.last).toLocaleString(language)}</div>
+          {e.message && <div className="line-clamp-3 break-words" title={e.message}>{e.message}</div>}
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+function Updates() {
+  const t = useT();
+  const language = useStore((s) => s.settings.language);
+  const fail = useStore((s) => s.fail);
+  const updates = useLoad<UpdateResult[]>(api.updateHistory);
+  return (
+    <Card>
+      <Action title="Windows Update" info={t("maint.updateNote")}>
+        <Button onClick={() => api.openWindowsTool("update").catch(fail)}>{t("maint.open")}</Button>
+      </Action>
+      {!updates ? <p>{t("loading")}</p> : (
+        <>
+          <p>{t("maint.updateCount", { n: updates.length, failed: updates.filter((u) => !u.ok).length })}</p>
+          {[...updates].sort((a, b) => Number(a.ok) - Number(b.ok)).map((u, index) => (
+            <div key={index} className="border-t border-border py-1.5">
+              <div className={cn(!u.ok && "text-amber-500")}>{u.message || t(u.ok ? "maint.installed" : "maint.failed")}</div>
+              <div className="text-muted">{new Date(u.time).toLocaleString(language)}</div>
+            </div>
+          ))}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function Drivers() {
+  const t = useT();
+  const drivers = useLoad<Driver[]>(api.listDrivers);
+  const [search, setSearch] = useState("");
+  if (!drivers) return <p className="text-muted">{t("loading")}</p>;
+  const needle = search.trim().toLowerCase();
+  const shown = drivers.filter((d) => !needle || `${d.device} ${d.vendor}`.toLowerCase().includes(needle));
+  return (
+    <Card>
+      <p className="text-muted">{t("maint.driversNote")}</p>
+      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("maint.searchDriver")} aria-label={t("maint.searchDriver")}
+        className="my-2 w-full rounded-md border border-border bg-surface px-2 py-1.5" />
+      {shown.map((d, index) => (
+        <div key={index} className="border-t border-border py-1.5">
+          <div className="break-all font-semibold">{d.device}</div>
+          <div className="text-muted">{[d.vendor, d.version, d.date].filter(Boolean).join(" · ")}</div>
+          {d.problem !== 0 && <div className="text-amber-500">{t("maint.problem", { n: d.problem })}</div>}
+          {!d.signed && <div className="text-amber-500">{t("maint.unsigned")}</div>}
+        </div>
+      ))}
+    </Card>
+  );
+}
+
+function Net() {
+  const t = useT();
+  const fail = useStore((s) => s.fail);
+  const [result, setResult] = useState<Network>();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const yes = (value: boolean) => <span className={value ? "" : "text-amber-500"}>{t(value ? "maint.ok" : "maint.noAnswer")}</span>;
+  return (
+    <Card>
+      <Action title={t("maint.diagnose")} info={t("maint.diagnoseInfo")}>
+        <Button variant="primary" disabled={busy} onClick={() => {
+          setBusy(true);
+          api.networkDiagnosis().then(setResult).catch(fail).finally(() => setBusy(false));
+        }}>{t(busy ? "loading" : "maint.run")}</Button>
+      </Action>
+      <Action title={t("maint.flush")} info={t("maint.flushInfo")}>
+        <Button onClick={() => api.flushDns().then(() => setMessage(t("maint.flushed"))).catch(fail)}>{t("maint.run")}</Button>
+      </Action>
+      {message && <p role="status">{message}</p>}
+      {result && (
+        <div className="border-t border-border pt-2">
+          {result.adapters.length === 0 && <p className="text-amber-500">{t("maint.noAdapter")}</p>}
+          {result.adapters.map((a) => (
+            <div key={a.name} className="mb-2">
+              <div className="font-semibold">{a.name}</div>
+              <div className="break-all text-muted">IP {a.addresses} · DNS {a.dns || "—"}</div>
+              {a.gateway && <div>{t("maint.gateway")} {a.gateway}: {a.gateway_ms === null ? <span className="text-amber-500">{t("maint.noPing")}</span> : `${a.gateway_ms} ms`}</div>}
+            </div>
+          ))}
+          <div>{t("maint.names")}: {yes(result.resolves)}</div>
+          <div>{t("maint.internet")}: {yes(result.connects)}</div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export default function Maintenance() {
+  const t = useT();
+  const language = useStore((s) => s.settings.language);
+  const fail = useStore((s) => s.fail);
+  const [status, setStatus] = useState<MaintenanceStatus>();
+  const [tab, setTab] = useState<(typeof tabs)[number]>("repair");
+  const [asking, setAsking] = useState<Repair | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [battery, setBattery] = useState("");
+
+  const refresh = useCallback(() => { api.maintenanceStatus().then(setStatus).catch(fail); }, [fail]);
+  useEffect(() => { refresh(); }, [refresh]);
+
+  if (!status) return <p className="text-muted">{t("loading")}</p>;
+
+  const name = (repair: Repair) => typeof repair === "string" ? t(`maint.${repair}`)
+    : "checkDisk" in repair ? `${t("maint.check")} ${repair.checkDisk.drive}` : `${t("maint.optimize")} ${repair.optimize.drive}`;
+
+  async function run(repair: Repair) {
+    setAsking(null);
+    setBusy(true);
+    setMessage(t("maint.running"));
+    try {
+      const code = await api.runRepair(repair);
+      setMessage(t(code === 0 ? "maint.finished" : code === 3010 ? "maint.finishedRestart" : "maint.finishedCode", { code }));
+    } catch (error) {
+      setMessage("");
+      if (String(error) !== "cancelled") fail(error);
+    }
+    setBusy(false);
+    refresh();
+  }
+
+  async function readBattery() {
+    try {
+      const b = await api.batteryHealth();
+      setBattery(t("maint.batteryResult", { wear: Math.max(0, 100 - (b.full / b.design) * 100).toFixed(1), full: b.full.toLocaleString(language), design: b.design.toLocaleString(language), cycles: b.cycles ?? "—" }));
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      {status.pendingReboot.length > 0 && (
+        <div role="status" className="rounded-md border border-amber-500/60 bg-amber-500/10 p-3">
+          {t("maint.pending")}: {status.pendingReboot.map((r) => t(`maint.reason.${r}`)).join(", ")}.
+        </div>
+      )}
+      {status.hasBattery && (
+        <Card>
+          <Action title={t("maint.battery")} info={battery || t("maint.batteryInfo")}>
+            <Button onClick={readBattery}>{t("maint.run")}</Button>
+          </Action>
+        </Card>
+      )}
+      <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
+        {tabs.map((id) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
+            className={cn("border-b-2 px-3 py-1.5", tab === id ? "border-accent font-semibold text-accent" : "border-transparent")}>
+            {t(`maint.tab.${id}`)}
+          </button>
+        ))}
+      </div>
+      {message && <div role="status" className="rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
+      {tab === "repair" && <Repairs start={setAsking} busy={busy} />}
+      {tab === "disks" && <Disks status={status} start={setAsking} busy={busy} />}
+      {tab === "errors" && <Errors />}
+      {tab === "update" && <Updates />}
+      {tab === "drivers" && <Drivers />}
+      {tab === "network" && <Net />}
+
+      <Dialog open={asking !== null} onClose={() => setAsking(null)} title={asking ? name(asking) : ""}>
+        {asking && <p>{typeof asking === "string" ? t(`maint.${asking}Info`) : t("maint.volumeInfo")}</p>}
+        <p className="text-muted">{t("maint.confirm")}</p>
+        <div className="flex justify-end gap-2">
+          <Button onClick={() => setAsking(null)}>{t("clean.cancel")}</Button>
+          <Button variant="primary" onClick={() => asking && run(asking)}>{t("maint.run")}</Button>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

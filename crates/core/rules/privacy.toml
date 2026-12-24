@@ -1,0 +1,439 @@
+# Privacy settings. A rule only names registry values; it cannot run code. `private` is what applying writes.
+
+[[setting]]
+id = "diagnostic-data"
+category = "diagnostics"
+risk = "low"
+restart = false
+name = { es = "Datos de diagnóstico opcionales", en = "Optional diagnostic data" }
+description = { es = "Limita el envío a los datos obligatorios.", en = "Limits sending to required data." }
+affects = { es = "Uso de apps y navegación, diagnóstico ampliado.", en = "App and browsing usage, enhanced diagnostics." }
+effect = { es = "Los datos obligatorios se siguen enviando. Configuración mostrará que lo gestiona la organización.", en = "Required data is still sent. Settings will say your organization manages it." }
+source = { es = "Directiva documentada: System/AllowTelemetry.", en = "Documented policy: System/AllowTelemetry." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\DataCollection', name = "AllowTelemetry", private = 1 },
+]
+
+[[setting]]
+id = "tailored-experiences"
+category = "diagnostics"
+risk = "low"
+restart = false
+name = { es = "Personalización basada en diagnósticos", en = "Tailored experiences" }
+description = { es = "Evita que los diagnósticos se usen para sugerencias y anuncios.", en = "Stops diagnostics being used for tips and adverts." }
+affects = { es = "Datos de diagnóstico usados para personalizar.", en = "Diagnostic data used for personalization." }
+effect = { es = "Menos sugerencias personalizadas.", en = "Fewer personalized tips." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Privacy', name = "TailoredExperiencesWithDiagnosticDataEnabled", private = 0 },
+]
+
+[[setting]]
+id = "advertising-id"
+category = "ads"
+risk = "low"
+restart = false
+name = { es = "Identificador publicitario", en = "Advertising ID" }
+description = { es = "Impide que las apps usen tu identificador para anuncios.", en = "Stops apps using your ID for adverts." }
+affects = { es = "Seguimiento publicitario entre apps.", en = "Cross-app ad tracking." }
+effect = { es = "Seguirá habiendo anuncios, menos personalizados.", en = "Adverts remain, less targeted." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo', name = "Enabled", private = 0 },
+]
+
+[[setting]]
+id = "error-reporting"
+category = "diagnostics"
+risk = "medium"
+restart = false
+name = { es = "Informes de errores", en = "Error reporting" }
+description = { es = "Deja de enviar informes de fallos de tu usuario.", en = "Stops sending your crash reports." }
+affects = { es = "Volcados y datos de programas que fallan.", en = "Dumps and data from crashing programs." }
+effect = { es = "Microsoft y los fabricantes no recibirán tus fallos.", en = "Microsoft and vendors will not receive your crashes." }
+source = { es = "Directiva documentada: ErrorReporting/DisableWindowsErrorReporting.", en = "Documented policy: ErrorReporting/DisableWindowsErrorReporting." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\Windows Error Reporting', name = "Disabled", private = 1 },
+]
+
+[[setting]]
+id = "feedback"
+category = "diagnostics"
+risk = "low"
+restart = false
+name = { es = "Solicitudes de comentarios", en = "Feedback requests" }
+description = { es = "Windows deja de pedirte opinión.", en = "Windows stops asking for feedback." }
+affects = { es = "Encuestas emergentes.", en = "Survey pop-ups." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Siuf\Rules', name = "NumberOfSIUFInPeriod", private = 0 },
+]
+
+[[setting]]
+id = "activity-history"
+category = "tracking"
+risk = "low"
+restart = true
+name = { es = "Historial de actividad", en = "Activity history" }
+description = { es = "No publica ni sube tu actividad.", en = "Does not publish or upload your activity." }
+affects = { es = "Apps, archivos y páginas que abres.", en = "Apps, files and pages you open." }
+effect = { es = "Sin historial de actividad entre equipos.", en = "No activity history across devices." }
+source = { es = "Directiva documentada: Privacy/PublishUserActivities.", en = "Documented policy: Privacy/PublishUserActivities." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\System', name = "PublishUserActivities", private = 0 },
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\System', name = "UploadUserActivities", private = 0 },
+]
+
+[[setting]]
+id = "app-launch-tracking"
+category = "tracking"
+risk = "low"
+restart = false
+name = { es = "Seguimiento de apps abiertas", en = "App launch tracking" }
+description = { es = "Windows no registra qué apps abres.", en = "Windows does not record which apps you open." }
+affects = { es = "Frecuencia de uso de aplicaciones.", en = "How often you use applications." }
+effect = { es = "El menú Inicio no mostrará las más usadas.", en = "Start will not show most used apps." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "Start_TrackProgs", private = 0 },
+]
+
+[[setting]]
+id = "start-suggestions"
+category = "ads"
+risk = "low"
+restart = false
+name = { es = "Sugerencias del menú Inicio", en = "Start menu suggestions" }
+description = { es = "Quita recomendaciones de apps y consejos en Inicio.", en = "Removes app recommendations and tips in Start." }
+affects = { es = "Contenido promocional.", en = "Promotional content." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SystemPaneSuggestionsEnabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SubscribedContent-338388Enabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', name = "Start_IrisRecommendations", private = 0 },
+]
+
+[[setting]]
+id = "lockscreen-ads"
+category = "ads"
+risk = "low"
+restart = false
+name = { es = "Anuncios en la pantalla de bloqueo", en = "Lock screen adverts" }
+description = { es = "Quita consejos y promociones de la pantalla de bloqueo.", en = "Removes tips and promotions on the lock screen." }
+affects = { es = "Contenido promocional.", en = "Promotional content." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "RotatingLockScreenOverlayEnabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SubscribedContent-338387Enabled", private = 0 },
+]
+
+[[setting]]
+id = "settings-ads"
+category = "ads"
+risk = "low"
+restart = false
+name = { es = "Contenido promocional en Configuración", en = "Promotions in Settings" }
+description = { es = "Quita sugerencias dentro de Configuración.", en = "Removes suggestions inside Settings." }
+affects = { es = "Contenido promocional.", en = "Promotional content." }
+effect = { es = "Ninguna.", en = "None." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SubscribedContent-338393Enabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SubscribedContent-353694Enabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SubscribedContent-353696Enabled", private = 0 },
+]
+
+[[setting]]
+id = "promoted-apps"
+category = "ads"
+risk = "low"
+restart = false
+name = { es = "Apps promocionadas", en = "Promoted apps" }
+description = { es = "Windows no instala ni sugiere apps patrocinadas.", en = "Windows does not install or suggest sponsored apps." }
+affects = { es = "Instalación silenciosa de aplicaciones.", en = "Silent app installation." }
+effect = { es = "Ninguna. No desinstala las que ya estén.", en = "None. Does not remove those already installed." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "SilentInstalledAppsEnabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "PreInstalledAppsEnabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "OemPreInstalledAppsEnabled", private = 0 },
+]
+
+[[setting]]
+id = "web-search"
+category = "search"
+risk = "low"
+restart = true
+name = { es = "Resultados web en la búsqueda", en = "Web results in search" }
+description = { es = "La búsqueda de Windows deja de consultar Bing.", en = "Windows search stops querying Bing." }
+affects = { es = "Lo que escribes en la búsqueda.", en = "What you type into search." }
+effect = { es = "Sin resultados web. Algunas compilaciones recientes ignoran este valor.", en = "No web results. Some recent builds ignore this value." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\Search', name = "BingSearchEnabled", private = 0 },
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\SearchSettings', name = "IsDynamicSearchBoxEnabled", private = 0 },
+]
+
+[[setting]]
+id = "device-search-history"
+category = "search"
+risk = "low"
+restart = false
+name = { es = "Historial de búsqueda local", en = "Local search history" }
+description = { es = "No guarda lo que buscas en este equipo.", en = "Does not keep what you search for on this device." }
+affects = { es = "Historial de búsquedas.", en = "Search history." }
+effect = { es = "Menos sugerencias al buscar.", en = "Fewer suggestions when searching." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\SearchSettings', name = "IsDeviceSearchHistoryEnabled", private = 0 },
+]
+
+[[setting]]
+id = "widgets"
+category = "content"
+risk = "low"
+restart = true
+min_build = 22000
+name = { es = "Widgets", en = "Widgets" }
+description = { es = "Desactiva el panel de widgets y sus noticias.", en = "Turns off the widgets board and its news." }
+affects = { es = "Contenido informativo en línea.", en = "Online content." }
+effect = { es = "El botón y el panel desaparecen.", en = "The button and board disappear." }
+source = { es = "Directiva documentada: NewsAndInterests/AllowNewsAndInterests.", en = "Documented policy: NewsAndInterests/AllowNewsAndInterests." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Dsh', name = "AllowNewsAndInterests", private = 0 },
+]
+
+[[setting]]
+id = "news-interests"
+category = "content"
+risk = "low"
+restart = true
+max_build = 21999
+name = { es = "Noticias e intereses", en = "News and interests" }
+description = { es = "Quita las noticias de la barra de tareas de Windows 10.", en = "Removes the Windows 10 taskbar news." }
+affects = { es = "Contenido informativo en línea.", en = "Online content." }
+effect = { es = "Sin el botón del tiempo y noticias.", en = "No weather and news button." }
+source = { es = "Directiva documentada: Directiva Windows Feeds.", en = "Documented policy: Directiva Windows Feeds." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\Windows Feeds', name = "EnableFeeds", private = 0 },
+]
+
+[[setting]]
+id = "edge-suggestions"
+category = "edge"
+risk = "low"
+restart = true
+name = { es = "Sugerencias de búsqueda de Edge", en = "Edge search suggestions" }
+description = { es = "Edge no envía lo que escribes para sugerir.", en = "Edge does not send what you type for suggestions." }
+affects = { es = "Texto de la barra de direcciones.", en = "Address bar text." }
+effect = { es = "Sin sugerencias en línea. Edge dirá que lo gestiona la organización.", en = "No online suggestions. Edge will say it is managed." }
+source = { es = "Directiva documentada: Microsoft Edge SearchSuggestEnabled.", en = "Documented policy: Microsoft Edge SearchSuggestEnabled." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Edge', name = "SearchSuggestEnabled", private = 0 },
+]
+
+[[setting]]
+id = "edge-diagnostics"
+category = "edge"
+risk = "low"
+restart = true
+name = { es = "Diagnósticos de Edge", en = "Edge diagnostics" }
+description = { es = "Edge no envía datos de diagnóstico.", en = "Edge sends no diagnostic data." }
+affects = { es = "Uso y fallos del navegador.", en = "Browser usage and crashes." }
+effect = { es = "Edge dirá que lo gestiona la organización.", en = "Edge will say it is managed." }
+source = { es = "Directiva documentada: Microsoft Edge DiagnosticData.", en = "Documented policy: Microsoft Edge DiagnosticData." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Edge', name = "DiagnosticData", private = 0 },
+]
+
+[[setting]]
+id = "typing"
+category = "input"
+risk = "low"
+restart = false
+name = { es = "Personalización de escritura", en = "Typing personalization" }
+description = { es = "No recopila palabras para mejorar el diccionario.", en = "Does not collect words to improve the dictionary." }
+affects = { es = "Texto y escritura manual.", en = "Typed text and handwriting." }
+effect = { es = "Menos predicciones personalizadas.", en = "Fewer personalized predictions." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\InputPersonalization', name = "RestrictImplicitTextCollection", private = 1 },
+  { hive = "user", key = 'Software\Microsoft\InputPersonalization', name = "RestrictImplicitInkCollection", private = 1 },
+  { hive = "user", key = 'Software\Microsoft\Input\TIPC', name = "Enabled", private = 0 },
+]
+
+[[setting]]
+id = "online-speech"
+category = "input"
+risk = "medium"
+restart = false
+name = { es = "Reconocimiento de voz en línea", en = "Online speech recognition" }
+description = { es = "La voz no se envía a Microsoft.", en = "Your voice is not sent to Microsoft." }
+affects = { es = "Grabaciones de voz.", en = "Voice recordings." }
+effect = { es = "El dictado en línea deja de funcionar.", en = "Online dictation stops working." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy', name = "HasAccepted", private = 0 },
+]
+
+[[setting]]
+id = "location"
+category = "permissions"
+risk = "medium"
+restart = false
+name = { es = "Acceso a la ubicación", en = "Access to location" }
+description = { es = "Deniega el acceso de las apps a la ubicación para tu usuario.", en = "Denies apps access to location for your user." }
+affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
+effect = { es = "Las apps que necesiten la ubicación dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need location will stop working with it, including calls and maps." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location', name = "Value", private = "Deny", default = "Allow" },
+]
+
+[[setting]]
+id = "camera"
+category = "permissions"
+risk = "medium"
+restart = false
+name = { es = "Acceso a la cámara", en = "Access to the camera" }
+description = { es = "Deniega el acceso de las apps a la cámara para tu usuario.", en = "Denies apps access to the camera for your user." }
+affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
+effect = { es = "Las apps que necesiten la cámara dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need the camera will stop working with it, including calls and maps." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', name = "Value", private = "Deny", default = "Allow" },
+]
+
+[[setting]]
+id = "microphone"
+category = "permissions"
+risk = "medium"
+restart = false
+name = { es = "Acceso a el micrófono", en = "Access to the microphone" }
+description = { es = "Deniega el acceso de las apps a el micrófono para tu usuario.", en = "Denies apps access to the microphone for your user." }
+affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
+effect = { es = "Las apps que necesiten el micrófono dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need the microphone will stop working with it, including calls and maps." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone', name = "Value", private = "Deny", default = "Allow" },
+]
+
+[[setting]]
+id = "contacts"
+category = "permissions"
+risk = "medium"
+restart = false
+name = { es = "Acceso a los contactos", en = "Access to contacts" }
+description = { es = "Deniega el acceso de las apps a los contactos para tu usuario.", en = "Denies apps access to contacts for your user." }
+affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
+effect = { es = "Las apps que necesiten los contactos dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need contacts will stop working with it, including calls and maps." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\contacts', name = "Value", private = "Deny", default = "Allow" },
+]
+
+[[setting]]
+id = "calendar"
+category = "permissions"
+risk = "medium"
+restart = false
+name = { es = "Acceso a el calendario", en = "Access to the calendar" }
+description = { es = "Deniega el acceso de las apps a el calendario para tu usuario.", en = "Denies apps access to the calendar for your user." }
+affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
+effect = { es = "Las apps que necesiten el calendario dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need the calendar will stop working with it, including calls and maps." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appointments', name = "Value", private = "Deny", default = "Allow" },
+]
+
+[[setting]]
+id = "background-apps"
+category = "apps"
+risk = "medium"
+restart = false
+max_build = 21999
+name = { es = "Apps en segundo plano", en = "Background apps" }
+description = { es = "Las apps de la Store no se ejecutan en segundo plano.", en = "Store apps do not run in the background." }
+affects = { es = "Actividad y notificaciones.", en = "Activity and notifications." }
+effect = { es = "Pueden llegar tarde correos y notificaciones.", en = "Mail and notifications may arrive late." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications', name = "GlobalUserDisabled", private = 1 },
+]
+
+[[setting]]
+id = "sync-settings"
+category = "tracking"
+risk = "medium"
+restart = true
+name = { es = "Sincronización de configuración", en = "Settings sync" }
+description = { es = "No sube tus ajustes a tu cuenta.", en = "Does not upload your settings to your account." }
+affects = { es = "Ajustes, idioma y contraseñas sincronizadas.", en = "Settings, language and synced passwords." }
+effect = { es = "Tus otros equipos no recibirán estos ajustes.", en = "Your other devices will not receive these settings." }
+source = { es = "Directiva documentada: Sync Your Settings.", en = "Documented policy: Sync Your Settings." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\SettingSync', name = "DisableSettingSync", private = 2 },
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\SettingSync', name = "DisableSettingSyncUserOverride", private = 1 },
+]
+
+[[setting]]
+id = "spotlight"
+category = "content"
+risk = "low"
+restart = false
+name = { es = "Windows Spotlight", en = "Windows Spotlight" }
+description = { es = "La pantalla de bloqueo no descarga imágenes de Microsoft.", en = "The lock screen does not download Microsoft images." }
+affects = { es = "Contenido en línea.", en = "Online content." }
+effect = { es = "Elige después una imagen fija en Configuración.", en = "Pick a still image in Settings afterwards." }
+source = { es = "Valor que escribe la aplicación Configuración; Microsoft no lo documenta.", en = "Value written by the Settings app; not documented by Microsoft." }
+values = [
+  { hive = "user", key = 'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', name = "RotatingLockScreenEnabled", private = 0 },
+]
+
+[[setting]]
+id = "copilot"
+category = "ai"
+risk = "low"
+restart = true
+min_build = 22000
+name = { es = "Copilot", en = "Copilot" }
+description = { es = "Aplica la directiva de desactivación.", en = "Applies the turn-off policy." }
+affects = { es = "Asistente de IA.", en = "AI assistant." }
+effect = { es = "Las versiones recientes de Copilot son una app: quítala en Bloatware.", en = "Recent Copilot is an app: remove it under Bloatware." }
+source = { es = "Directiva documentada: WindowsAI/TurnOffWindowsCopilot (obsoleta).", en = "Documented policy: WindowsAI/TurnOffWindowsCopilot (obsoleta)." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot', name = "TurnOffWindowsCopilot", private = 1 },
+]
+
+[[setting]]
+id = "recall"
+category = "ai"
+risk = "low"
+restart = true
+min_build = 26100
+name = { es = "Capturas de Recall", en = "Recall snapshots" }
+description = { es = "Impide guardar capturas de pantalla para Recall.", en = "Prevents saving screen snapshots for Recall." }
+affects = { es = "Capturas de tu actividad.", en = "Snapshots of your activity." }
+effect = { es = "Recall no funcionará. Las capturas existentes se borran desde Configuración.", en = "Recall will not work. Delete existing snapshots in Settings." }
+source = { es = "Directiva documentada: WindowsAI/DisableAIDataAnalysis.", en = "Documented policy: WindowsAI/DisableAIDataAnalysis." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\WindowsAI', name = "DisableAIDataAnalysis", private = 1 },
+]
+
+[[setting]]
+id = "click-to-do"
+category = "ai"
+risk = "low"
+restart = true
+min_build = 26100
+name = { es = "Click to Do", en = "Click to Do" }
+description = { es = "Desactiva el análisis de pantalla para acciones con IA.", en = "Turns off screen analysis for AI actions." }
+affects = { es = "Contenido en pantalla.", en = "On-screen content." }
+effect = { es = "Sin Click to Do.", en = "No Click to Do." }
+source = { es = "Directiva documentada: WindowsAI/DisableClickToDo.", en = "Documented policy: WindowsAI/DisableClickToDo." }
+values = [
+  { hive = "machine", key = 'SOFTWARE\Policies\Microsoft\Windows\WindowsAI', name = "DisableClickToDo", private = 1 },
+]

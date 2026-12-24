@@ -1,0 +1,31 @@
+# Windows services that may be changed, each with its reason. Anything of Windows not listed here is read only.
+
+[[service]]
+name = "DiagTrack"
+suggested = "manual"
+info = { es = "Telemetría (Experiencias del usuario conectado).", en = "Telemetry (Connected User Experiences)." }
+effect = { es = "Se envían menos diagnósticos; algunas funciones de comentarios lo vuelven a iniciar.", en = "Fewer diagnostics sent; some feedback features start it again." }
+
+[[service]]
+name = "MapsBroker"
+suggested = "manual"
+info = { es = "Gestor de mapas descargados.", en = "Downloaded maps manager." }
+effect = { es = "Los mapas sin conexión no se actualizan solos.", en = "Offline maps do not update by themselves." }
+
+[[service]]
+name = "RetailDemo"
+suggested = "disabled"
+info = { es = "Modo de demostración de tienda.", en = "Retail demo mode." }
+effect = { es = "Ninguna en un equipo personal.", en = "None on a personal computer." }
+
+[[service]]
+name = "Fax"
+suggested = "disabled"
+info = { es = "Servicio de fax.", en = "Fax service." }
+effect = { es = "No podrás enviar faxes.", en = "You cannot send faxes." }
+
+[[service]]
+name = "RemoteRegistry"
+suggested = "disabled"
+info = { es = "Permite cambiar el registro desde otro equipo.", en = "Lets another computer change the registry." }
+effect = { es = "Algunas herramientas de administración remota lo necesitan.", en = "Some remote administration tools need it." }

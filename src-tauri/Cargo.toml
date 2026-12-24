@@ -1,0 +1,16 @@
+[package]
+name = "nitido"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+nitido-core = { path = "../crates/core" }
+dirs = "7.0.0"
+winreg = "0.56.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2", features = ["tray-icon"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

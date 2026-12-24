@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-analyze-storage"
+description = "Enables the analyze_storage command without any pre-configured scope."
+commands.allow = ["analyze_storage"]
+
+[[permission]]
+identifier = "deny-analyze-storage"
+description = "Denies the analyze_storage command without any pre-configured scope."
+commands.deny = ["analyze_storage"]

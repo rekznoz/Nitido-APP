@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-keyboard-config"
+description = "Enables the keyboard_config command without any pre-configured scope."
+commands.allow = ["keyboard_config"]
+
+[[permission]]
+identifier = "deny-keyboard-config"
+description = "Denies the keyboard_config command without any pre-configured scope."
+commands.deny = ["keyboard_config"]

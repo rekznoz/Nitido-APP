@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-launcher-icons"
+description = "Enables the launcher_icons command without any pre-configured scope."
+commands.allow = ["launcher_icons"]
+
+[[permission]]
+identifier = "deny-launcher-icons"
+description = "Denies the launcher_icons command without any pre-configured scope."
+commands.deny = ["launcher_icons"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recurring-errors"
+description = "Enables the recurring_errors command without any pre-configured scope."
+commands.allow = ["recurring_errors"]
+
+[[permission]]
+identifier = "deny-recurring-errors"
+description = "Denies the recurring_errors command without any pre-configured scope."
+commands.deny = ["recurring_errors"]

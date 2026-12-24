@@ -1,0 +1,46 @@
+# Applications that can usually be removed, and vendor tools that should stay. An application that is
+# not listed here is never called unnecessary. `match` is the start of the package name (Store apps)
+# or of the display name (classic programs). level: conservative | balanced | advanced.
+
+app = [
+  { match = "Microsoft.BingNews", kind = "store", category = "news", level = "conservative", info = { es = "Noticias y contenido promocional.", en = "News and promoted content." } },
+  { match = "Microsoft.BingSports", kind = "store", category = "news", level = "conservative", info = { es = "Deportes de MSN.", en = "MSN Sports." } },
+  { match = "Microsoft.BingWeather", kind = "store", category = "news", level = "balanced", info = { es = "El Tiempo de MSN, con anuncios.", en = "MSN Weather, with adverts." } },
+  { match = "Microsoft.MicrosoftSolitaireCollection", kind = "store", category = "entertainment", level = "conservative", info = { es = "Juegos de cartas con anuncios y suscripción.", en = "Card games with adverts and a subscription." } },
+  { match = "king.com.", kind = "store", category = "promo", level = "conservative", info = { es = "Juegos promocionados (Candy Crush y similares).", en = "Promoted games (Candy Crush and similar)." } },
+  { match = "Microsoft.MicrosoftOfficeHub", kind = "store", category = "promo", level = "conservative", info = { es = "Portada promocional de Microsoft 365. No son las aplicaciones de Office.", en = "Microsoft 365 promotion hub. Not the Office applications." } },
+  { match = "Microsoft.Getstarted", kind = "store", category = "promo", level = "conservative", info = { es = "Consejos de Windows.", en = "Windows tips." } },
+  { match = "Microsoft.WindowsFeedbackHub", kind = "store", category = "promo", level = "balanced", info = { es = "Envío de comentarios a Microsoft.", en = "Sends feedback to Microsoft." } },
+  { match = "Microsoft.GetHelp", kind = "store", category = "promo", level = "advanced", info = { es = "Ayuda de Windows. Algunos solucionadores de problemas la abren.", en = "Windows help. Some troubleshooters open it." } },
+  { match = "Clipchamp.Clipchamp", kind = "store", category = "entertainment", level = "balanced", info = { es = "Editor de vídeo de Microsoft. Se puede reinstalar desde la Store.", en = "Microsoft video editor. Can be reinstalled from the Store." } },
+  { match = "Microsoft.People", kind = "store", category = "communication", level = "balanced", info = { es = "Contactos antiguos de Windows.", en = "Legacy Windows contacts." } },
+  { match = "MicrosoftTeams", kind = "store", category = "communication", level = "balanced", info = { es = "Chat personal de Teams. No es el Teams del trabajo.", en = "Personal Teams chat. Not the work Teams." } },
+  { match = "Microsoft.SkypeApp", kind = "store", category = "communication", level = "balanced", info = { es = "Skype.", en = "Skype." } },
+  { match = "Microsoft.YourPhone", kind = "store", category = "communication", level = "advanced", info = { es = "Enlace Móvil. Quítalo solo si no conectas el teléfono al PC.", en = "Phone Link. Remove only if you do not connect your phone." } },
+  { match = "Microsoft.MixedReality.Portal", kind = "store", category = "entertainment", level = "balanced", info = { es = "Solo sirve con visores de realidad mixta.", en = "Only useful with mixed reality headsets." } },
+  { match = "Microsoft.Microsoft3DViewer", kind = "store", category = "entertainment", level = "balanced", info = { es = "Visor de modelos 3D.", en = "3D model viewer." } },
+  { match = "Microsoft.ZuneVideo", kind = "store", category = "entertainment", level = "advanced", info = { es = "Películas y TV: es el reproductor de vídeo de muchos equipos.", en = "Movies & TV: the video player on many computers." } },
+  { match = "SpotifyAB.SpotifyMusic", kind = "store", category = "entertainment", level = "advanced", info = { es = "A menudo viene preinstalado; quítalo solo si no lo usas.", en = "Often preinstalled; remove only if unused." } },
+  { match = "Microsoft.Copilot", kind = "store", category = "ai", level = "balanced", info = { es = "Asistente de inteligencia artificial de Microsoft.", en = "Microsoft's AI assistant." } },
+  { match = "Microsoft.XboxGamingOverlay", kind = "store", category = "xbox", level = "advanced", info = { es = "Barra de juego (Win+G). Algunos juegos muestran avisos si falta.", en = "Game Bar (Win+G). Some games complain if it is missing." } },
+  { match = "Microsoft.XboxSpeechToTextOverlay", kind = "store", category = "xbox", level = "advanced", info = { es = "Subtítulos de chat de Xbox. Solo si no usas Xbox ni Game Pass.", en = "Xbox chat captions. Only if you use neither Xbox nor Game Pass." } },
+  { match = "Microsoft.GamingApp", kind = "store", category = "xbox", level = "advanced", info = { es = "Aplicación Xbox: necesaria para Game Pass.", en = "Xbox app: required for Game Pass." } },
+  { match = "WildTangent", kind = "classic", category = "trial", level = "conservative", info = { es = "Juegos de prueba preinstalados por fabricantes.", en = "Trial games preinstalled by manufacturers." } },
+  { match = "McAfee", kind = "classic", category = "trial", level = "advanced", info = { es = "Suele venir como prueba. Al quitarlo, comprueba que Microsoft Defender se vuelve a activar.", en = "Usually a trial. After removing it, check that Microsoft Defender turns back on." } },
+  { match = "ExpressVPN", kind = "classic", category = "trial", level = "advanced", info = { es = "A menudo preinstalado como promoción. Quítalo solo si no lo usas.", en = "Often preinstalled as a promotion. Remove only if unused." } },
+  { match = "Microsoft OneDrive", kind = "classic", category = "cloud", level = "advanced", info = { es = "Usa su desinstalador oficial. Antes descarga los archivos que estén solo en la nube.", en = "Uses its official uninstaller. Download any online-only files first." } },
+]
+
+keep = [
+  { match = "Armoury Crate", info = { es = "Perfiles térmicos, ventiladores e iluminación ASUS.", en = "ASUS thermal profiles, fans and lighting." } },
+  { match = "MyASUS", info = { es = "Gestión de batería y controladores ASUS.", en = "ASUS battery and driver management." } },
+  { match = "Lenovo Vantage", info = { es = "Batería, teclas especiales y firmware Lenovo.", en = "Lenovo battery, hotkeys and firmware." } },
+  { match = "OMEN Gaming Hub", info = { es = "Perfiles térmicos HP.", en = "HP thermal profiles." } },
+  { match = "Dell Power Manager", info = { es = "Gestión térmica y de batería Dell.", en = "Dell thermal and battery management." } },
+  { match = "MSI Center", info = { es = "Ventiladores e iluminación MSI.", en = "MSI fans and lighting." } },
+  { match = "MSI Afterburner", info = { es = "Control de la tarjeta gráfica.", en = "Graphics card control." } },
+  { match = "NVIDIA", info = { es = "Controlador gráfico y sus componentes.", en = "Graphics driver and its components." } },
+  { match = "AMD Software", info = { es = "Controlador gráfico AMD.", en = "AMD graphics driver." } },
+  { match = "Realtek", info = { es = "Controlador de audio o red.", en = "Audio or network driver." } },
+  { match = "Logitech G HUB", info = { es = "Configuración de tus periféricos.", en = "Your peripherals' settings." } },
+]

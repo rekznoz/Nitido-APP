@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-update-history"
+description = "Enables the update_history command without any pre-configured scope."
+commands.allow = ["update_history"]
+
+[[permission]]
+identifier = "deny-update-history"
+description = "Denies the update_history command without any pre-configured scope."
+commands.deny = ["update_history"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tune-process"
+description = "Enables the tune_process command without any pre-configured scope."
+commands.allow = ["tune_process"]
+
+[[permission]]
+identifier = "deny-tune-process"
+description = "Denies the tune_process command without any pre-configured scope."
+commands.deny = ["tune_process"]

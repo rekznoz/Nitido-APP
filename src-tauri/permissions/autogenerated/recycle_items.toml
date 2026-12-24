@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recycle-items"
+description = "Enables the recycle_items command without any pre-configured scope."
+commands.allow = ["recycle_items"]
+
+[[permission]]
+identifier = "deny-recycle-items"
+description = "Denies the recycle_items command without any pre-configured scope."
+commands.deny = ["recycle_items"]

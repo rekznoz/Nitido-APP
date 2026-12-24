@@ -1,0 +1,279 @@
+# Cleanup rules. They can only describe files under known base folders; they cannot run anything.
+# base: local | roaming | programdata | windows | profile
+
+[[rule]]
+id = "user-temp"
+category = "system"
+name = { es = "Temporales del usuario", en = "User temporary files" }
+info = { es = "Archivos de más de un día en tu carpeta Temp.", en = "Files older than one day in your Temp folder." }
+source = "https://learn.microsoft.com/windows/win32/fileio/creating-and-using-a-temporary-file"
+min_age_hours = 24
+roots = [{ base = "local", path = "Temp" }]
+
+[[rule]]
+id = "windows-temp"
+category = "system"
+name = { es = "Temporales de Windows", en = "Windows temporary files" }
+info = { es = "Archivos de más de un día en Windows\\Temp.", en = "Files older than one day in Windows\\Temp." }
+source = "https://learn.microsoft.com/windows-server/administration/windows-commands/cleanmgr"
+requires_admin = true
+min_age_hours = 24
+roots = [{ base = "windows", path = "Temp" }]
+
+[[rule]]
+id = "memory-dumps"
+category = "system"
+name = { es = "Volcados de memoria", en = "Memory dumps" }
+info = { es = "Minivolcados de pantallazos azules de más de 14 días.", en = "Blue screen minidumps older than 14 days." }
+source = "https://learn.microsoft.com/troubleshoot/windows-server/performance/memory-dump-file-options"
+risk = "medium"
+requires_admin = true
+default = false
+min_age_hours = 336
+roots = [{ base = "windows", path = "Minidump" }]
+
+[[rule]]
+id = "update-downloads"
+category = "system"
+name = { es = "Descargas de Windows Update", en = "Windows Update downloads" }
+info = { es = "Paquetes de más de 10 días.", en = "Packages older than 10 days." }
+source = "https://learn.microsoft.com/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update"
+risk = "medium"
+requires_admin = true
+default = false
+min_age_hours = 240
+roots = [{ base = "windows", path = "SoftwareDistribution/Download" }]
+
+[[rule]]
+id = "error-reports"
+category = "system"
+name = { es = "Informes de errores y volcados", en = "Error reports and crash dumps" }
+info = { es = "De más de 7 días. Consérvalos si investigas un fallo.", en = "Older than 7 days. Keep them if you are investigating a crash." }
+source = "https://learn.microsoft.com/windows/win32/wer/wer-settings"
+risk = "medium"
+default = false
+min_age_hours = 168
+roots = [
+  { base = "local", path = "CrashDumps" },
+  { base = "local", path = "Microsoft/Windows/WER/ReportArchive" },
+  { base = "local", path = "Microsoft/Windows/WER/ReportQueue" },
+]
+
+[[rule]]
+id = "thumbnails"
+category = "system"
+name = { es = "Caché de miniaturas e iconos", en = "Thumbnail and icon cache" }
+info = { es = "El Explorador la vuelve a crear. Los archivos en uso se omiten.", en = "Explorer rebuilds it. Files in use are skipped." }
+source = "https://learn.microsoft.com/windows/win32/shell/thumbnail-providers"
+recursive = false
+suffix = ".db"
+prefixes = ["thumbcache_", "iconcache_"]
+roots = [{ base = "local", path = "Microsoft/Windows/Explorer" }]
+
+[[rule]]
+id = "shaders"
+category = "graphics"
+name = { es = "Caché de shaders (DirectX, NVIDIA, AMD, Intel)", en = "Shader cache (DirectX, NVIDIA, AMD, Intel)" }
+info = { es = "Se regenera, pero los juegos pueden tartamudear la primera vez.", en = "Rebuilt automatically, but games may stutter the first time." }
+source = "https://learn.microsoft.com/windows/win32/direct3d12/shader-cache"
+default = false
+roots = [
+  { base = "local", path = "D3DSCache" },
+  { base = "local", path = "NVIDIA/DXCache" },
+  { base = "local", path = "NVIDIA/GLCache" },
+  { base = "local", path = "AMD/DxCache" },
+  { base = "local", path = "Intel/ShaderCache" },
+  { base = "local", path = "AMD/DxcCache" },
+  { base = "local", path = "AMD/VkCache" },
+  { base = "local", path = "AMD/OglCache" },
+  { base = "roaming", path = "NVIDIA/ComputeCache" },
+  { base = "profile", path = "AppData/LocalLow/Intel/ShaderCache" },
+]
+
+[[rule]]
+id = "edge"
+category = "browsers"
+name = { es = "Caché de Microsoft Edge", en = "Microsoft Edge cache" }
+info = { es = "No toca contraseñas, historial, cookies ni marcadores.", en = "Passwords, history, cookies and bookmarks are untouched." }
+source = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+blocking = ["msedge.exe"]
+roots = [{ base = "local", path = "Microsoft/Edge/User Data", profiles = true, leaves = ["Cache", "Code Cache", "GPUCache"] }]
+
+[[rule]]
+id = "chrome"
+category = "browsers"
+name = { es = "Caché de Google Chrome", en = "Google Chrome cache" }
+info = { es = "No toca contraseñas, historial, cookies ni marcadores.", en = "Passwords, history, cookies and bookmarks are untouched." }
+source = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+blocking = ["chrome.exe"]
+roots = [{ base = "local", path = "Google/Chrome/User Data", profiles = true, leaves = ["Cache", "Code Cache", "GPUCache"] }]
+
+[[rule]]
+id = "brave"
+category = "browsers"
+name = { es = "Caché de Brave", en = "Brave cache" }
+info = { es = "No toca contraseñas, historial, cookies ni marcadores.", en = "Passwords, history, cookies and bookmarks are untouched." }
+source = "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+blocking = ["brave.exe"]
+roots = [{ base = "local", path = "BraveSoftware/Brave-Browser/User Data", profiles = true, leaves = ["Cache", "Code Cache", "GPUCache"] }]
+
+[[rule]]
+id = "opera"
+category = "browsers"
+name = { es = "Caché de Opera", en = "Opera cache" }
+info = { es = "No toca contraseñas, historial, cookies ni marcadores.", en = "Passwords, history, cookies and bookmarks are untouched." }
+source = "https://help.opera.com/en/latest/web-preferences/"
+blocking = ["opera.exe"]
+roots = [{ base = "local", path = "Opera Software/Opera Stable/Cache" }]
+
+[[rule]]
+id = "firefox"
+category = "browsers"
+name = { es = "Caché de Firefox", en = "Firefox cache" }
+info = { es = "Solo la carpeta cache2 de cada perfil.", en = "Only the cache2 folder of each profile." }
+source = "https://support.mozilla.org/kb/profiles-where-firefox-stores-user-data"
+blocking = ["firefox.exe"]
+roots = [{ base = "local", path = "Mozilla/Firefox/Profiles", each_child = true, leaves = ["cache2"] }]
+
+[[rule]]
+id = "discord"
+category = "apps"
+name = { es = "Caché de Discord", en = "Discord cache" }
+info = { es = "Imágenes y código en caché; se vuelven a descargar.", en = "Cached images and code; downloaded again when needed." }
+source = "https://www.electronjs.org/docs/latest/api/app#appgetpathname"
+blocking = ["Discord.exe"]
+roots = [
+  { base = "roaming", path = "discord/Cache" },
+  { base = "roaming", path = "discord/Code Cache" },
+  { base = "roaming", path = "discord/GPUCache" },
+]
+
+[[rule]]
+id = "npm"
+category = "developer"
+name = { es = "Caché de npm", en = "npm cache" }
+info = { es = "Paquetes descargados; npm los vuelve a bajar.", en = "Downloaded packages; npm fetches them again." }
+source = "https://docs.npmjs.com/cli/commands/npm-cache"
+risk = "medium"
+default = false
+blocking = ["node.exe"]
+roots = [{ base = "local", path = "npm-cache/_cacache" }]
+
+[[rule]]
+id = "pip"
+category = "developer"
+name = { es = "Caché de pip", en = "pip cache" }
+info = { es = "Paquetes descargados; pip los vuelve a bajar.", en = "Downloaded packages; pip fetches them again." }
+source = "https://pip.pypa.io/en/stable/topics/caching/"
+risk = "medium"
+default = false
+roots = [{ base = "local", path = "pip/cache" }]
+
+[[rule]]
+id = "cargo"
+category = "developer"
+name = { es = "Caché de Cargo", en = "Cargo cache" }
+info = { es = "Solo los .crate descargados.", en = "Downloaded .crate files only." }
+source = "https://doc.rust-lang.org/cargo/guide/cargo-home.html"
+risk = "medium"
+default = false
+blocking = ["cargo.exe"]
+roots = [{ base = "profile", path = ".cargo/registry/cache" }]
+
+[[rule]]
+id = "nuget"
+category = "developer"
+name = { es = "Caché HTTP de NuGet", en = "NuGet HTTP cache" }
+info = { es = "Respuestas descargadas; no toca la carpeta de paquetes instalados.", en = "Downloaded responses; the installed packages folder is untouched." }
+source = "https://learn.microsoft.com/nuget/consume-packages/managing-the-global-packages-and-cache-folders"
+risk = "medium"
+default = false
+roots = [{ base = "local", path = "NuGet/v3-cache" }]
+
+[[rule]]
+id = "teams"
+category = "apps"
+name = { es = "Caché de Microsoft Teams", en = "Microsoft Teams cache" }
+info = { es = "Solo la caché web; no toca la sesión ni los chats.", en = "Web cache only; sign-in and chats are untouched." }
+source = "https://learn.microsoft.com/troubleshoot/microsoftteams/teams-administration/clear-teams-cache"
+default = false
+blocking = ["ms-teams.exe"]
+roots = [{ base = "local", path = "Packages/MSTeams_8wekyb3d8bbwe/LocalCache/Microsoft/MSTeams/EBWebView", profiles = true, leaves = ["Cache", "Code Cache", "GPUCache"] }]
+
+[[rule]]
+id = "slack"
+category = "apps"
+name = { es = "Caché de Slack", en = "Slack cache" }
+info = { es = "Imágenes y código en caché; se vuelven a descargar.", en = "Cached images and code; downloaded again when needed." }
+source = "https://www.electronjs.org/docs/latest/api/app#appgetpathname"
+default = false
+blocking = ["slack.exe"]
+roots = [{ base = "roaming", path = "Slack/Cache" },
+  { base = "roaming", path = "Slack/Code Cache" },
+  { base = "roaming", path = "Slack/GPUCache" }]
+
+[[rule]]
+id = "store"
+category = "apps"
+name = { es = "Caché de Microsoft Store", en = "Microsoft Store cache" }
+info = { es = "Archivos en caché de la tienda; se vuelven a descargar.", en = "Cached Store files; downloaded again when needed." }
+source = "https://learn.microsoft.com/windows-server/administration/windows-commands/wsreset"
+default = false
+blocking = ["WinStore.App.exe"]
+roots = [{ base = "local", path = "Packages/Microsoft.WindowsStore_8wekyb3d8bbwe/LocalCache" }]
+
+[[rule]]
+id = "squirrel"
+category = "apps"
+name = { es = "Restos de instaladores (Squirrel)", en = "Installer leftovers (Squirrel)" }
+info = { es = "Temporales que dejan las actualizaciones de Discord, Slack y similares.", en = "Temporary files left by updates of Discord, Slack and similar apps." }
+source = "https://github.com/Squirrel/Squirrel.Windows/blob/develop/docs/using/install-process.md"
+default = false
+blocking = ["Update.exe"]
+roots = [{ base = "local", path = "SquirrelTemp" }]
+
+[[rule]]
+id = "yarn"
+category = "developer"
+name = { es = "Caché de Yarn", en = "Yarn cache" }
+info = { es = "Paquetes descargados; Yarn los vuelve a bajar.", en = "Downloaded packages; Yarn fetches them again." }
+source = "https://yarnpkg.com/cli/cache/clean"
+risk = "medium"
+default = false
+blocking = ["node.exe"]
+roots = [{ base = "local", path = "Yarn/Cache" },
+  { base = "local", path = "Yarn/Berry/cache" }]
+
+[[rule]]
+id = "pnpm"
+category = "developer"
+name = { es = "Caché de metadatos de pnpm", en = "pnpm metadata cache" }
+info = { es = "Solo los metadatos; no toca el almacén de paquetes (usa «pnpm store prune»).", en = "Metadata only; the package store is untouched (use \"pnpm store prune\")." }
+source = "https://pnpm.io/cli/store"
+risk = "medium"
+default = false
+blocking = ["node.exe"]
+roots = [{ base = "local", path = "pnpm-cache" }]
+
+[[rule]]
+id = "bun"
+category = "developer"
+name = { es = "Caché de Bun", en = "Bun cache" }
+info = { es = "Paquetes descargados; Bun los vuelve a bajar.", en = "Downloaded packages; Bun fetches them again." }
+source = "https://bun.sh/docs/install/cache"
+risk = "medium"
+default = false
+blocking = ["bun.exe"]
+roots = [{ base = "profile", path = ".bun/install/cache" }]
+
+[[rule]]
+id = "composer"
+category = "developer"
+name = { es = "Caché de Composer", en = "Composer cache" }
+info = { es = "Paquetes descargados; Composer los vuelve a bajar.", en = "Downloaded packages; Composer fetches them again." }
+source = "https://getcomposer.org/doc/06-config.md#cache-dir"
+risk = "medium"
+default = false
+blocking = ["php.exe"]
+roots = [{ base = "local", path = "Composer/files" },
+  { base = "local", path = "Composer/repo" }]
