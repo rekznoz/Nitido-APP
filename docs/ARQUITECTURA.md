@@ -211,3 +211,7 @@ La interfaz solo muestra secciones que funcionan.
 ## Análisis inteligente
 
 `src/lib/analysis.ts` convierte en recomendaciones las mismas lecturas que usan las demás páginas; es una función pura con pruebas. No calcula puntuaciones ni aplica cambios: cada recomendación enlaza a la página donde decidir. Umbrales: unidad al 90 % (importante con menos de 5 GB), memoria al 90 %, limpieza preseleccionada desde 200 MB, papelera desde 1 GB. La medida de limpieza usa `scan` con `keep = false`, para no invalidar la vista previa abierta en Limpieza. Una comprobación que falla se muestra como tal.
+
+## Qué ha cambiado
+
+`snapshot.rs` guarda en `reference.json` (carpeta de datos) el arranque, el tipo de inicio de los servicios de terceros y de los que tienen regla, y el estado de los ajustes de privacidad y personalización. Comparar solo lee. Un grupo que no se pudo leer en alguno de los dos lados se omite, para que un fallo de lectura no parezca una eliminación. La referencia solo se guarda cuando la persona lo pide.
