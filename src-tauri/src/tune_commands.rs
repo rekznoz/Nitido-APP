@@ -10,6 +10,7 @@ use nitido_core::privacy::{self, Hive, Registry};
 use nitido_core::profiles::{self, Profile};
 use nitido_core::rules::Text;
 use nitido_core::services::{self, Service};
+use nitido_core::snapshot::{self, Difference, Snapshot};
 use nitido_core::tune::{Change, Undo};
 use serde::Serialize;
 
@@ -196,6 +197,57 @@ pub(crate) fn revert_change(history: &History, id: i64, json: &str) -> Result<()
         undo.apply().map_err(text)?;
     }
     history.mark_reverted(id).map_err(text)
+}
+
+#[derive(Serialize)]
+pub struct Changes {
+    /// When the reference was taken; `None` if there is none yet.
+    taken: Option<u64>,
+    differences: Vec<Difference>,
+}
+
+fn reference_file(data: &std::path::Path) -> PathBuf {
+    data.join("reference.json")
+}
+
+#[tauri::command]
+pub async fn changes(state: Shared<'_>) -> Result<Changes, String> {
+    let file = reference_file(&state.data);
+    blocking(move || {
+        let saved = match std::fs::read(&file) {
+            Ok(bytes) => serde_json::from_slice::<Snapshot>(&bytes).map_err(text)?,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Ok(Changes {
+                    taken: None,
+                    differences: Vec::new(),
+                })
+            }
+            Err(error) => return Err(text(error)),
+        };
+        Ok(Changes {
+            taken: Some(saved.taken),
+            differences: snapshot::compare(&saved.items, &snapshot::capture()),
+        })
+    })
+    .await
+}
+
+/// Takes the present state as the reference for later comparisons.
+#[tauri::command]
+pub async fn save_reference(state: Shared<'_>) -> Result<(), String> {
+    let file = reference_file(&state.data);
+    blocking(move || {
+        let taken = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(text)?
+            .as_secs();
+        let picture = Snapshot {
+            taken,
+            items: snapshot::capture(),
+        };
+        std::fs::write(&file, serde_json::to_vec(&picture).map_err(text)?).map_err(text)
+    })
+    .await
 }
 
 fn custom_file(data: &std::path::Path) -> PathBuf {
