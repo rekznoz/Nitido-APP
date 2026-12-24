@@ -11,7 +11,7 @@ Copy-Item $Exe (Join-Path $work 'nitido.exe')
 Set-Content (Join-Path $work 'portable.txt') 'test' -Encoding ascii
 Set-Content (Join-Path $work 'data\settings.json') '{"language":"es","theme":"dark","refreshSeconds":2}' -Encoding ascii
 
-$pages = 'Inicio', 'Rendimiento', 'Procesos', 'Limpieza', 'Almacenamiento', 'Arranque', 'Aplicaciones', 'Privacidad',
+$pages = 'Inicio', 'Análisis inteligente', 'Rendimiento', 'Procesos', 'Limpieza', 'Almacenamiento', 'Arranque', 'Aplicaciones', 'Privacidad',
     'Servicios', 'Perfiles', 'Mantenimiento', 'Personalización', 'Lanzador', 'Teclado', 'Historial y restauración', 'Configuración'
 $failures = @()
 $clock = [Diagnostics.Stopwatch]::StartNew()

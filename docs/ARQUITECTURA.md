@@ -177,7 +177,7 @@ La interfaz solo muestra secciones que funcionan.
 
 - **Herramientas:** SFC, DISM, `chkdsk /scan`, `defrag /O` y `SRSetRestorePoint`, con argumentos fijos. La unidad debe ser un volumen fijo que el proceso elevado vuelve a enumerar. La carpeta del sistema se pide a Windows, no a una variable de entorno.
 - La salida se ve en una consola del proceso elevado; no se escribe ningún archivo desde él.
-- **Discos:** estado y tipo según `MSFT_PhysicalDisk`. No es SMART: **los atributos SMART y la temperatura no están implementados**.
+- **Discos:** `smart.rs` consulta cada disco con un manejador sin acceso de lectura ni escritura, así que no pide administrador ni puede modificar nada: SMART por `IOCTL_STORAGE_PREDICT_FAILURE` (SATA), registro de salud NVMe y temperatura. No lee los umbrales del fabricante: solo marca contadores de significado común (pendientes, irrecuperables, reasignados, cable, aparcamientos). Las unidades USB pueden no responder y salen «sin datos».
 - **Batería:** informe de `powercfg`; solo aparece si hay batería. Su lectura solo está probada con un XML de ejemplo.
 - **Red:** solo a petición; contacta `www.msftconnecttest.com`.
 - **Sin implementar:** reparación propia de Windows Update (restablecer componentes), historial de rendimiento y lectura de volcados.
@@ -207,3 +207,7 @@ La interfaz solo muestra secciones que funcionan.
 **Fallo sin explicar:** en 2 de unas 40 aperturas automatizadas la interfaz no apareció en el árbol de accesibilidad a tiempo. No se reprodujo en 25 arranques seguidos; `smoke.ps1` vuelca ahora lo que ve si vuelve a ocurrir.
 
 **Sin verificar:** el instalador (no se ha ejecutado), los flujos de GitHub Actions, la compilación ARM64, máquinas limpias, Windows 10 y otras ediciones, el UAC, y que las optimizaciones aplicadas no afecten a Windows Update, Defender, Store, Steam, Xbox, WSL, Docker, Hyper-V, VPN, Bluetooth, Wi-Fi, impresoras, audio, gráficos, suspensión e hibernación.
+
+## Análisis inteligente
+
+`src/lib/analysis.ts` convierte en recomendaciones las mismas lecturas que usan las demás páginas; es una función pura con pruebas. No calcula puntuaciones ni aplica cambios: cada recomendación enlaza a la página donde decidir. Umbrales: unidad al 90 % (importante con menos de 5 GB), memoria al 90 %, limpieza preseleccionada desde 200 MB, papelera desde 1 GB. La medida de limpieza usa `scan` con `keep = false`, para no invalidar la vista previa abierta en Limpieza. Una comprobación que falla se muestra como tal.

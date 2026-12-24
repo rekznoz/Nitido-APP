@@ -4,13 +4,15 @@ import { create } from "zustand";
 import { api, type Settings } from "./api";
 import { translate, type Key } from "./i18n";
 
-export type Page = "home" | "performance" | "processes" | "cleanup" | "storage" | "startup" | "apps" | "privacy" | "services" | "profiles" | "maintenance" | "personalize" | "launcher" | "keyboard" | "history" | "settings";
+export type Page = "home" | "analysis" | "performance" | "processes" | "cleanup" | "storage" | "startup" | "apps" | "privacy" | "services" | "profiles" | "maintenance" | "personalize" | "launcher" | "keyboard" | "history" | "settings";
 
 interface State {
   page: Page;
   settings: Settings;
   error: string | null;
-  go: (page: Page) => void;
+  /** The tab a page should open on, when something links to one. */
+  tab: string | null;
+  go: (page: Page, tab?: string) => void;
   fail: (error: unknown) => void;
   load: () => Promise<void>;
   update: (change: Partial<Settings>) => Promise<void>;
@@ -28,7 +30,8 @@ export const useStore = create<State>((set, get) => ({
   page: "home",
   settings: { language: navigator.language.startsWith("es") ? "es" : "en", theme: "system", refreshSeconds: 2 },
   error: null,
-  go: (page) => set({ page, error: null }),
+  tab: null,
+  go: (page, tab) => set({ page, tab: tab ?? null, error: null }),
   fail: (error) => set({ error: String(error) }),
   load: async () => {
     const settings = await api.getSettings();

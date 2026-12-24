@@ -1,6 +1,8 @@
 import { listen } from "@tauri-apps/api/event";
-import { useEffect, useState } from "react";
-import { Button, Card, Checkbox, Dialog } from "../components/ui";
+import { Code2, ExternalLink, Globe, Monitor, Package, Play, ScanSearch, Settings2, Trash2, X, FlaskConical, type LucideIcon } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Donut, series } from "../components/chart";
+import { Alert, Badge, Button, Card, Checkbox, Dialog, Loading, Section, type Tone } from "../components/ui";
 import { api, type FoundFile, type RuleResult, type ScanResult } from "../lib/api";
 import { size } from "../lib/format";
 import { canClean, defaultChoice, toRequest, totals, type Choice } from "../lib/selection";
@@ -8,6 +10,8 @@ import { useStore, useT } from "../lib/store";
 
 const PAGE = 100;
 const categories = ["system", "browsers", "apps", "graphics", "developer"] as const;
+const categoryIcon: Record<(typeof categories)[number], LucideIcon> = { system: Settings2, browsers: Globe, apps: Package, graphics: Monitor, developer: Code2 };
+const riskTone: Record<string, Tone> = { low: "good", medium: "warn", high: "bad" };
 
 function toggled(set: Set<string>, value: string, on: boolean) {
   const next = new Set(set);
@@ -91,72 +95,92 @@ export default function Cleanup() {
   const selected = scan && choice ? totals(scan, choice) : { items: 0, bytes: 0 };
   const nothing = busy !== null || selected.items === 0;
 
-  const row = (key: string, label: string, detail: string, summary: string, checked: boolean, enabled: boolean,
+  const row = (key: string, label: string, detail: string, summary: ReactNode, checked: boolean, enabled: boolean,
     change: (on: boolean) => void, extra?: RuleResult) => (
-    <Card key={key} className="flex gap-3">
+    <li key={key} className="flex gap-3 border-t border-border py-3 first:border-t-0">
       <Checkbox label={label} checked={checked} disabled={!enabled || busy !== null} onChange={change} />
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="font-semibold">{label}</div>
         <div className="text-muted">{detail}</div>
-        <div>{summary}</div>
         {extra && extra.folders.map((f) => <div key={f} className="truncate text-xs text-muted" title={f}>{f}</div>)}
         {extra && extra.files > 0 && <Button variant="link" onClick={() => loadFiles(extra, 0)}>{t("clean.details")}</Button>}
       </div>
-    </Card>
+      <div className="flex shrink-0 flex-col items-end gap-1">{summary}</div>
+    </li>
   );
 
+  const parts = scan ? [
+    ...categories.map((category, index) => ({
+      name: t(`cat.${category}`), color: series[index],
+      value: scan.rules.filter((r) => r.category === category).reduce((sum, r) => sum + r.bytes, 0),
+    })),
+    { name: t("cat.bin"), color: series[5], value: scan.bins.reduce((sum, b) => sum + b.bytes, 0) },
+  ] : [];
+  const found = parts.reduce((sum, p) => sum + p.value, 0);
+
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-muted">{t("clean.intro")}</p>
-      {message && <div role="status" className="rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
+    <div className="flex flex-col gap-4">
+      {message && <Alert tone="good">{message}</Alert>}
 
       <div className="sticky -top-6 z-10 flex flex-wrap items-center gap-2 bg-bg py-2">
-        <Button onClick={() => runScan()} disabled={busy !== null}>{t("clean.scan")}</Button>
-        <Button onClick={() => runClean(true)} disabled={nothing}>{t("clean.simulate")}</Button>
-        <Button variant="primary" onClick={() => setConfirming(true)} disabled={nothing}>{t("clean.run")}</Button>
-        {busy && <Button onClick={() => api.cancel().catch(fail)}>{t("clean.cancel")}</Button>}
-        <span aria-live="polite">
+        <Button variant={scan ? "outline" : "primary"} onClick={() => runScan()} disabled={busy !== null}><ScanSearch size={15} />{t("clean.scan")}</Button>
+        <Button onClick={() => runClean(true)} disabled={nothing}><FlaskConical size={15} />{t("clean.simulate")}</Button>
+        <Button variant="primary" onClick={() => setConfirming(true)} disabled={nothing}><Play size={15} />{t("clean.run")}</Button>
+        {busy && <Button onClick={() => api.cancel().catch(fail)}><X size={15} />{t("clean.cancel")}</Button>}
+        <span aria-live="polite" className="ml-auto font-semibold">
           {busy === "scan" ? t("clean.scanning", progress)
             : busy === "clean" ? t("clean.working")
               : scan ? t("clean.selected", { size: size(selected.bytes, language) }) : ""}
         </span>
       </div>
 
+      {busy === "scan" && <Loading label={t("clean.scanning", progress)} />}
+      {!scan && busy === null && <Alert>{t("clean.intro")}</Alert>}
+
+      {scan && found > 0 && (
+        <Card>
+          <Donut parts={parts} total={size(found, language)} caption={t("clean.found")} format={(v) => size(v, language)} />
+        </Card>
+      )}
+
       {scan && choice && categories.map((category) => {
         const rules = scan.rules.filter((r) => r.category === category);
         if (!rules.length) return null;
         return (
-          <div key={category} className="flex flex-col gap-2">
-            <h2 className="mt-2 font-semibold text-muted">{t(`cat.${category}`)}</h2>
-            {rules.map((rule) => row(rule.id, rule.name[language], rule.info[language],
-              `${t(`risk.${rule.risk}`)} · ${rule.needsAdmin ? t("clean.needsAdmin")
-                : rule.blockedBy ? t("clean.blocked", { name: rule.blockedBy })
-                  : rule.files === 0 ? t("clean.nothing")
-                    : t("clean.files", { n: rule.files, size: size(rule.bytes, language) })}`,
-              choice.rules.has(rule.id), canClean(rule),
-              (on) => setChoice({ ...choice, rules: toggled(choice.rules, rule.id, on) }), rule))}
-          </div>
+          <Section key={category} icon={categoryIcon[category]} title={t(`cat.${category}`)}>
+            <ul>
+              {rules.map((rule) => row(rule.id, rule.name[language], rule.info[language],
+                <>
+                  <span className="font-semibold tabular-nums">{rule.files === 0 ? "—" : size(rule.bytes, language)}</span>
+                  <Badge tone={riskTone[rule.risk] ?? "neutral"}>{t(`risk.${rule.risk}`)}</Badge>
+                  {rule.needsAdmin ? <Badge tone="info">{t("clean.needsAdmin")}</Badge>
+                    : rule.blockedBy ? <Badge tone="warn">{t("clean.blocked", { name: rule.blockedBy })}</Badge>
+                      : <span className="text-xs text-muted">{rule.files === 0 ? t("clean.nothing") : t("clean.files", { n: rule.files, size: size(rule.bytes, language) })}</span>}
+                </>,
+                choice.rules.has(rule.id), canClean(rule),
+                (on) => setChoice({ ...choice, rules: toggled(choice.rules, rule.id, on) }), rule))}
+            </ul>
+          </Section>
         );
       })}
 
       {scan && choice && scan.bins.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="mt-2 font-semibold text-muted">{t("cat.bin")}</h2>
-          {scan.bins.map((bin) => row(bin.drive, t("clean.bin", { drive: bin.drive }), t("clean.binInfo"),
-            t("clean.files", { n: bin.items, size: size(bin.bytes, language) }),
-            choice.drives.has(bin.drive), true,
-            (on) => setChoice({ ...choice, drives: toggled(choice.drives, bin.drive, on) })))}
-        </div>
+        <Section icon={Trash2} title={t("cat.bin")}>
+          <ul>
+            {scan.bins.map((bin) => row(bin.drive, t("clean.bin", { drive: bin.drive }), t("clean.binInfo"),
+              <span className="font-semibold tabular-nums">{t("clean.files", { n: bin.items, size: size(bin.bytes, language) })}</span>,
+              choice.drives.has(bin.drive), true,
+              (on) => setChoice({ ...choice, drives: toggled(choice.drives, bin.drive, on) })))}
+          </ul>
+        </Section>
       )}
 
-      <Card className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t("clean.windows")}</h2>
-        <p className="text-muted">{t("clean.windowsHint")}</p>
+      <Section icon={ExternalLink} tone="info" title={t("clean.windows")} subtitle={t("clean.windowsHint")}>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => api.openWindowsTool("storage").catch(fail)}>{t("clean.storage")}</Button>
           <Button onClick={() => api.openWindowsTool("cleanmgr").catch(fail)}>{t("clean.cleanmgr")}</Button>
         </div>
-      </Card>
+      </Section>
 
       <Dialog open={confirming} onClose={() => setConfirming(false)} title={t("clean.confirmTitle")}>
         <p>{t("clean.confirmBody", { n: selected.items, size: size(selected.bytes, language) })}</p>

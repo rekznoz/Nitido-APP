@@ -81,43 +81,6 @@ pub fn volumes() -> Vec<Volume> {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct Disk {
-    pub name: String,
-    /// "ssd", "hdd" or "unknown".
-    pub media: &'static str,
-    /// "healthy", "warning", "unhealthy" or "unknown", as Windows reports it.
-    pub health: &'static str,
-    pub bytes: u64,
-}
-
-pub fn disks() -> Result<Vec<Disk>, String> {
-    let rows = wmi::query(
-        r"ROOT\Microsoft\Windows\Storage",
-        "SELECT FriendlyName, MediaType, HealthStatus, Size FROM MSFT_PhysicalDisk",
-        &["FriendlyName", "MediaType", "HealthStatus", "Size"],
-    )
-    .map_err(|e| e.message())?;
-    Ok(rows
-        .into_iter()
-        .map(|r| Disk {
-            name: r["FriendlyName"].clone(),
-            media: match r["MediaType"].as_str() {
-                "3" => "hdd",
-                "4" => "ssd",
-                _ => "unknown",
-            },
-            health: match r["HealthStatus"].as_str() {
-                "0" => "healthy",
-                "1" => "warning",
-                "2" => "unhealthy",
-                _ => "unknown",
-            },
-            bytes: r["Size"].parse().unwrap_or(0),
-        })
-        .collect())
-}
-
-#[derive(Debug, Clone, Serialize)]
 pub struct Driver {
     pub device: String,
     pub vendor: String,

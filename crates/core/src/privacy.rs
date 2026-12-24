@@ -44,6 +44,9 @@ pub struct Setting {
     pub min_build: Option<u32>,
     pub max_build: Option<u32>,
     pub name: Text,
+    /// What the feature is called once the setting is applied, and as Windows ships it.
+    pub applied: Text,
+    pub normal: Text,
     pub description: Text,
     pub affects: Text,
     pub effect: Text,

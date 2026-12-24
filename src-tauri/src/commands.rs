@@ -150,7 +150,8 @@ fn running() -> impl Fn(&str) -> bool + Sync {
 }
 
 #[tauri::command]
-pub async fn scan(app: AppHandle, state: Shared<'_>) -> Result<ScanView, String> {
+pub async fn scan(app: AppHandle, state: Shared<'_>, keep: bool) -> Result<ScanView, String> {
+    // `keep` false only measures: the preview that Cleanup may be showing stays valid.
     let state = state.inner().clone();
     let busy = Busy::take(&state)?;
     blocking(move || {
@@ -179,7 +180,9 @@ pub async fn scan(app: AppHandle, state: Shared<'_>) -> Result<ScanView, String>
         let mut results = cleanup::scan_all(&scannable, &running(), &state.cancel, &|_| {
             let done = done.fetch_add(1, Ordering::SeqCst) as usize + 1;
             // Progress is informative: a failed notification must not stop the scan.
-            let _ = app.emit("scan-progress", Progress { done, total });
+            if keep {
+                let _ = app.emit("scan-progress", Progress { done, total });
+            }
         })
         .into_iter();
         if state.cancel.load(Ordering::SeqCst) {
@@ -221,11 +224,13 @@ pub async fn scan(app: AppHandle, state: Shared<'_>) -> Result<ScanView, String>
             .collect();
         let bins = recycle::query(&drives);
         let id = state.next_id.fetch_add(1, Ordering::SeqCst);
-        *lock(&state.session)? = Some(Session {
-            id,
-            items,
-            bins: bins.clone(),
-        });
+        if keep {
+            *lock(&state.session)? = Some(Session {
+                id,
+                items,
+                bins: bins.clone(),
+            });
+        }
         Ok(ScanView {
             id,
             rules: views,

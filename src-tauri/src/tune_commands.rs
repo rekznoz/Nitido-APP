@@ -21,6 +21,8 @@ pub struct PrivacyItem {
     id: String,
     category: String,
     name: Text,
+    applied: Text,
+    normal: Text,
     description: Text,
     affects: Text,
     effect: Text,
@@ -57,6 +59,8 @@ pub async fn list_privacy() -> Result<Vec<PrivacyItem>, String> {
                 id: s.id,
                 category: s.category,
                 name: s.name,
+                applied: s.applied,
+                normal: s.normal,
                 description: s.description,
                 affects: s.affects,
                 effect: s.effect,
@@ -89,7 +93,13 @@ pub struct Outcome {
 /// Readable name kept in the history.
 fn label(change: &Change) -> String {
     match change {
-        Change::Privacy { id, .. } => privacy::find(id).map_or_else(|| id.clone(), |s| s.name.es),
+        Change::Privacy { id, private } => privacy::find(id).map_or_else(
+            || id.clone(),
+            |s| {
+                let state = if *private { s.applied } else { s.normal };
+                format!("{}: {}", s.name.es, state.es)
+            },
+        ),
         Change::Service { name, .. } => name.clone(),
         Change::Power { scheme } => power::schemes()
             .into_iter()

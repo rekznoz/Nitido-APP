@@ -5,7 +5,9 @@ id = "dark-theme"
 category = "look-theme"
 risk = "low"
 restart = false
-name = { es = "Tema oscuro", en = "Dark theme" }
+name = { es = "Tema de Windows", en = "Windows theme" }
+applied = { es = "Oscuro", en = "Dark" }
+normal = { es = "Claro", en = "Light" }
 description = { es = "Usa el tema oscuro en aplicaciones y en Windows.", en = "Uses the dark theme in apps and Windows." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Apagado deja el tema claro.", en = "Off leaves the light theme." }
@@ -20,7 +22,9 @@ id = "no-transparency"
 category = "look-theme"
 risk = "low"
 restart = false
-name = { es = "Desactivar transparencias", en = "Turn off transparency" }
+name = { es = "Transparencias", en = "Transparency" }
+applied = { es = "Desactivadas", en = "Off" }
+normal = { es = "Activadas", en = "On" }
 description = { es = "Fondos opacos en la barra de tareas y los menús.", en = "Opaque taskbar and menus." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Menos efectos visuales.", en = "Fewer visual effects." }
@@ -34,7 +38,9 @@ id = "no-taskbar-animations"
 category = "look-theme"
 risk = "low"
 restart = true
-name = { es = "Desactivar animaciones de la barra de tareas", en = "Turn off taskbar animations" }
+name = { es = "Animaciones de la barra de tareas", en = "Taskbar animations" }
+applied = { es = "Desactivadas", en = "Off" }
+normal = { es = "Activadas", en = "On" }
 description = { es = "La barra de tareas cambia sin animación.", en = "The taskbar changes without animation." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "El resto de animaciones se ajusta en Accesibilidad.", en = "Other animations are set under Accessibility." }
@@ -49,7 +55,9 @@ category = "look-taskbar"
 risk = "low"
 restart = false
 min_build = 22000
-name = { es = "Barra de tareas a la izquierda", en = "Taskbar aligned left" }
+name = { es = "Alineación de la barra de tareas", en = "Taskbar alignment" }
+applied = { es = "Izquierda", en = "Left" }
+normal = { es = "Centrada", en = "Centre" }
 description = { es = "Coloca Inicio a la izquierda.", en = "Puts Start on the left." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Ninguna.", en = "None." }
@@ -63,7 +71,9 @@ id = "hide-task-view"
 category = "look-taskbar"
 risk = "low"
 restart = false
-name = { es = "Ocultar Vista de tareas", en = "Hide Task View" }
+name = { es = "Botón Vista de tareas", en = "Task View button" }
+applied = { es = "Oculto", en = "Hidden" }
+normal = { es = "Visible", en = "Shown" }
 description = { es = "Quita el botón de la barra de tareas.", en = "Removes the taskbar button." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Win+Tab sigue funcionando.", en = "Win+Tab still works." }
@@ -77,7 +87,9 @@ id = "hide-search"
 category = "look-taskbar"
 risk = "low"
 restart = true
-name = { es = "Ocultar la búsqueda", en = "Hide search" }
+name = { es = "Búsqueda en la barra de tareas", en = "Taskbar search" }
+applied = { es = "Oculta", en = "Hidden" }
+normal = { es = "Visible", en = "Shown" }
 description = { es = "Quita el cuadro de búsqueda de la barra de tareas.", en = "Removes the taskbar search box." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Se puede buscar escribiendo en Inicio.", en = "You can still search by typing in Start." }
@@ -92,6 +104,8 @@ category = "look-taskbar"
 risk = "low"
 restart = true
 name = { es = "Segundos en el reloj", en = "Seconds on the clock" }
+applied = { es = "Visibles", en = "Shown" }
+normal = { es = "Ocultos", en = "Hidden" }
 description = { es = "Muestra los segundos.", en = "Shows seconds." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Actualiza el reloj cada segundo.", en = "Redraws the clock every second." }
@@ -106,7 +120,9 @@ category = "look-taskbar"
 risk = "low"
 restart = false
 min_build = 22631
-name = { es = "Finalizar tarea en la barra", en = "End task on the taskbar" }
+name = { es = "Opción «Finalizar tarea» en la barra", en = "End task option on the taskbar" }
+applied = { es = "Visible", en = "Shown" }
+normal = { es = "Oculta", en = "Hidden" }
 description = { es = "Añade «Finalizar tarea» al menú de cada icono.", en = "Adds “End task” to each icon's menu." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Cerrar así puede perder trabajo sin guardar.", en = "Closing this way can lose unsaved work." }
@@ -120,7 +136,9 @@ id = "show-extensions"
 category = "look-explorer"
 risk = "low"
 restart = true
-name = { es = "Mostrar extensiones", en = "Show file extensions" }
+name = { es = "Extensiones de archivo", en = "File extensions" }
+applied = { es = "Visibles", en = "Shown" }
+normal = { es = "Ocultas", en = "Hidden" }
 description = { es = "El Explorador muestra .exe, .pdf…", en = "Explorer shows .exe, .pdf…" }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Ayuda a reconocer archivos engañosos.", en = "Helps spot misleading files." }
@@ -134,7 +152,9 @@ id = "show-hidden"
 category = "look-explorer"
 risk = "low"
 restart = true
-name = { es = "Mostrar archivos ocultos", en = "Show hidden files" }
+name = { es = "Archivos ocultos", en = "Hidden files" }
+applied = { es = "Visibles", en = "Shown" }
+normal = { es = "Ocultos", en = "Hidden" }
 description = { es = "El Explorador muestra los ocultos.", en = "Explorer shows hidden items." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "No muestra los protegidos del sistema.", en = "Protected system files stay hidden." }
@@ -148,7 +168,9 @@ id = "this-pc"
 category = "look-explorer"
 risk = "low"
 restart = true
-name = { es = "Abrir en «Este equipo»", en = "Open to This PC" }
+name = { es = "El Explorador se abre en", en = "File Explorer opens to" }
+applied = { es = "Este equipo", en = "This PC" }
+normal = { es = "Inicio", en = "Home" }
 description = { es = "El Explorador empieza en las unidades.", en = "Explorer starts at the drives." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Ninguna.", en = "None." }
@@ -163,7 +185,9 @@ category = "look-explorer"
 risk = "low"
 restart = true
 min_build = 22000
-name = { es = "Vista compacta", en = "Compact view" }
+name = { es = "Espaciado del Explorador", en = "Explorer spacing" }
+applied = { es = "Compacto", en = "Compact" }
+normal = { es = "Normal", en = "Normal" }
 description = { es = "Menos espacio entre elementos.", en = "Less space between items." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Menos cómodo al tacto.", en = "Harder to use by touch." }
@@ -177,7 +201,9 @@ id = "no-setup-nags"
 category = "look-notifications"
 risk = "low"
 restart = false
-name = { es = "Sin avisos de «termina de configurar»", en = "No “finish setting up” prompts" }
+name = { es = "Avisos de «termina de configurar»", en = "“Finish setting up” prompts" }
+applied = { es = "Desactivados", en = "Off" }
+normal = { es = "Activados", en = "On" }
 description = { es = "Quita las pantallas que ofrecen servicios tras actualizar.", en = "Removes the screens offering services after updates." }
 affects = { es = "Apariencia.", en = "Appearance." }
 effect = { es = "Ninguna.", en = "None." }

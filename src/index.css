@@ -3,35 +3,59 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f4f6f8;
+  --bg: #f3f5f9;
   --surface: #ffffff;
-  --border: #e2e6ea;
-  --fg: #16191d;
-  --muted: #5d6670;
+  --surface-2: #f6f8fb;
+  --border: #e3e8ef;
+  --fg: #141922;
+  --muted: #5b6575;
   --accent: #0f766e;
   --accent-fg: #ffffff;
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.06), 0 4px 16px rgb(16 24 40 / 0.05);
+  /* State colors: always shown with an icon or a word, never alone. */
+  --good: #15803d;
+  --warn: #a16207;
+  --bad: #c62f31;
+  --info: #1d65c1;
+  /* Chart series, in a fixed order checked for color-blind separation. */
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #15171a;
-  --surface: #1e2125;
-  --border: #2e3238;
-  --fg: #eceef0;
-  --muted: #9aa2ac;
+  --bg: #111318;
+  --surface: #191c22;
+  --surface-2: #20242c;
+  --border: #2b303a;
+  --fg: #eef0f4;
+  --muted: #9ba4b3;
   --accent: #2dd4bf;
   --accent-fg: #06231f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --info: #60a5fa;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --shadow-card: var(--shadow);
 }
 
 body {
@@ -40,7 +64,17 @@ body {
   color: var(--fg);
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
+  line-height: 1.5;
 }
+
+/* Fields share one look wherever they appear. */
+.field {
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  padding: 0.4rem 0.7rem;
+}
+input[type="range"] { accent-color: var(--accent); }
 
 :focus-visible {
   outline: 2px solid var(--accent);

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApplyDialog, startName, useDescribe } from "../components/changes";
-import { Card, cn } from "../components/ui";
+import { Badge, Card, cn, Loading } from "../components/ui";
 import { api, type Change, type Service } from "../lib/api";
 import { useStore, useT } from "../lib/store";
 
-const control = "rounded-md border border-border bg-surface px-2 py-1.5";
+const control = "field";
 
 export default function Services() {
   const t = useT();
@@ -19,14 +19,14 @@ export default function Services() {
   const refresh = useCallback(() => { api.listServices().then(setServices).catch(fail); }, [fail]);
   useEffect(() => { refresh(); }, [refresh]);
 
-  if (!services) return <p className="text-muted">{t("loading")}</p>;
+  if (!services) return <Loading label={t("loading")} />;
 
   const needle = search.trim().toLowerCase();
   const shown = services.filter((s) => (filter === "all" || (filter === "changeable" ? s.changeable : filter === "third" ? s.thirdParty : s.missing))
     && (!needle || `${s.display} ${s.name} ${s.description}`.toLowerCase().includes(needle)));
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       <p className="text-muted">{t("svc.intro")}</p>
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("svc.search")} aria-label={t("svc.search")} className={cn(control, "min-w-56 flex-1")} />
@@ -38,12 +38,16 @@ export default function Services() {
       {shown.map((service) => (
         <Card key={service.name} className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="font-semibold">{service.display}</div>
-            <div className="text-muted">
-              {[service.name, t(service.running ? "svc.running" : "svc.stopped"), service.thirdParty ? t("svc.third") : "Windows", service.protected && t("startup.protected")].filter(Boolean).join(" · ")}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold">{service.display}</span>
+              <Badge tone={service.running ? "good" : "neutral"}>{t(service.running ? "svc.running" : "svc.stopped")}</Badge>
+              {service.protected && <Badge tone="info">{t("startup.protected")}</Badge>}
+              {service.missing && <Badge tone="warn">{t("startup.missing")}</Badge>}
             </div>
-            {service.rule && <div>{service.rule.info[language]} {t("svc.suggested")}: {t(service.rule.suggested === "manual" ? "svc.manual" : "svc.disabled")}. {service.rule.effect[language]}</div>}
-            {service.missing && <div className="text-amber-500">{t("startup.missing")}</div>}
+            <div className="text-muted">
+              {service.name} · {service.thirdParty ? t("svc.third") : "Windows"}
+            </div>
+            {service.rule && <div className="mt-1 rounded-lg bg-surface-2 px-3 py-2">{service.rule.info[language]} {t("svc.suggested")}: {t(service.rule.suggested === "manual" ? "svc.manual" : "svc.disabled")}. {service.rule.effect[language]}</div>}
             <details className="text-xs text-muted">
               <summary className="cursor-pointer">{t("privacy.details")}</summary>
               {service.description && <div>{service.description}</div>}
@@ -57,7 +61,7 @@ export default function Services() {
               onChange={(e) => setChanges([{ service: { name: service.name, start: Number(e.target.value) } }])}>
               {[2, 3, 4].map((start) => <option key={start} value={start}>{t(startName(start))}</option>)}
             </select>
-          ) : <span className="text-muted">{t(startName(service.start))}</span>}
+          ) : <Badge tone="neutral">{t(startName(service.start))}</Badge>}
         </Card>
       ))}
       <ApplyDialog changes={changes} describe={describe} onClose={() => setChanges(null)} onDone={refresh} />

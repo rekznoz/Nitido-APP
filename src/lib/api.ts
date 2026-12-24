@@ -103,7 +103,7 @@ export type Change =
   | { power: { scheme: string } };
 type Text = { es: string; en: string };
 export interface PrivacyItem {
-  id: string; category: string; name: Text; description: Text; affects: Text; effect: Text; source: Text;
+  id: string; category: string; name: Text; applied: Text; normal: Text; description: Text; affects: Text; effect: Text; source: Text;
   risk: "low" | "medium"; restart: boolean; compatible: boolean; needsAdmin: boolean; private: boolean | null; method: string[];
 }
 export interface Service {
@@ -120,7 +120,12 @@ export type Repair =
   | "sfcVerify" | "sfcScan" | "dismScan" | "dismRestore" | "restorePoint"
   | { checkDisk: { drive: string } } | { optimize: { drive: string } };
 export interface MaintenanceStatus { pendingReboot: ("servicing" | "update" | "files")[]; volumes: { drive: string; file_system: string }[]; hasBattery: boolean }
-export interface Disk { name: string; media: "ssd" | "hdd" | "unknown"; health: "healthy" | "warning" | "unhealthy" | "unknown"; bytes: number }
+export interface DiskHealth {
+  name: string; bus: "sata" | "nvme" | "usb" | "other"; media: "ssd" | "hdd" | "unknown"; bytes: number; letters: string[];
+  verdict: "good" | "watch" | "risk" | "unknown"; temperature: number | null; hours: number | null; powerCycles: number | null; lifeLeft: number | null;
+  findings: { code: "predicted" | "pending" | "uncorrectable" | "reallocated" | "cable" | "parking" | "critical" | "spare" | "media" | "worn"; count: number; serious: boolean }[];
+  attributes: { id: number; value: number; worst: number; raw: number }[];
+}
 export interface Driver { device: string; vendor: string; version: string; date: string; signed: boolean; problem: number }
 export interface Recurring { log: string; provider: string; event: number; critical: boolean; count: number; last: string; message: string }
 export interface UpdateResult { ok: boolean; time: string; message: string }
@@ -151,7 +156,7 @@ export const api = {
   saveKeyboard: (config: KeyboardConfig) => invoke<void>("save_keyboard", { config }),
   setKeymap: (mapping: [number, number][] | null) => invoke<void>("set_keymap", { mapping }),
   maintenanceStatus: () => invoke<MaintenanceStatus>("maintenance_status"),
-  diskHealth: () => invoke<Disk[]>("disk_health"),
+  diskHealth: () => invoke<DiskHealth[]>("disk_health"),
   listDrivers: () => invoke<Driver[]>("list_drivers"),
   recurringErrors: () => invoke<Recurring[]>("recurring_errors"),
   updateHistory: () => invoke<UpdateResult[]>("update_history"),
@@ -197,7 +202,8 @@ export const api = {
   openProcessLocation: (pid: number, created: string) => invoke<void>("open_process_location", { pid, created }),
   systemInfo: () => invoke<SystemInfo>("system_info"),
   metrics: () => invoke<Metrics>("metrics"),
-  scan: () => invoke<ScanResult>("scan"),
+  scan: () => invoke<ScanResult>("scan", { keep: true }),
+  estimateCleanup: () => invoke<ScanResult>("scan", { keep: false }),
   scanFiles: (scanId: number, ruleId: string, offset: number, limit: number) =>
     invoke<FoundFile[]>("scan_files", { scanId, ruleId, offset, limit }),
   clean: (scanId: number, selection: Selection[], drives: string[], dryRun: boolean) =>

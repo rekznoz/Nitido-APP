@@ -26,7 +26,7 @@ fn read_operations() {
     time("startup entries", autostart::list);
     time("installed apps", apps::list);
     time("launcher apps", launcher::apps);
-    time("disk health", diagnose::disks);
+    time("disk health", nitido_core::smart::disks);
     time("drivers", diagnose::drivers);
     time("recurring errors", events::errors);
 }

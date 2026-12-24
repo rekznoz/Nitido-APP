@@ -32,6 +32,7 @@ pub mod services;
 pub mod settings;
 pub mod shortcut;
 pub mod single;
+pub mod smart;
 pub mod startup;
 pub mod storage;
 pub mod system;

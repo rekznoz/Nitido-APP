@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight, Shield, TriangleAlert } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
-import { Button, Card, Checkbox, cn, Dialog } from "../components/ui";
+import { Alert, Button, Card, Checkbox, cn, Dialog, Loading } from "../components/ui";
 import { api, type Priority, type ProcessDetails, type ProcessRow } from "../lib/api";
 import { number, size } from "../lib/format";
 import { keyOf, lines, type Filter, type Sort, type SortKey, type View } from "../lib/processes";
@@ -17,12 +17,15 @@ function Select<T extends string>({ label, value, options, onChange }:
   { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
   return (
     <label className="flex items-center gap-2">{label}
-      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="rounded-md border border-border bg-surface px-2 py-1.5">
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="field">
         {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
       </select>
     </label>
   );
 }
+
+/** A tint that deepens with use; the number stays the source of truth. */
+const heat = (share: number, color: string) => ({ background: `color-mix(in srgb, ${color} ${Math.round(Math.min(1, share) * 40)}%, transparent)` });
 
 export default function Processes() {
   const t = useT();
@@ -47,7 +50,7 @@ export default function Processes() {
   const shown = useMemo(() => lines(rows ?? [], view, filter, search, sort, toggled), [rows, view, filter, search, sort, toggled]);
   const current = rows?.find((r) => keyOf(r) === selected);
 
-  if (!rows) return <p className="text-muted">{t("loading")}</p>;
+  if (!rows) return <Loading label={t("loading")} />;
 
   const first = Math.max(0, Math.min(Math.floor(scroll / ROW) - 5, shown.length - 1));
   const window_ = shown.slice(first, first + 40);
@@ -110,14 +113,14 @@ export default function Processes() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("proc.search")} aria-label={t("proc.search")}
-          className="min-w-56 flex-1 rounded-md border border-border bg-surface px-2 py-1.5" />
+          className="field min-w-56 flex-1" />
         <Select label={t("proc.filter")} value={filter} onChange={setFilter}
           options={(["all", "user", "system", "critical", "heavy"] as const).map((id) => [id, t(`proc.${id}`)])} />
         <Select label={t("proc.view")} value={view} onChange={(next) => { setView(next); setToggled(new Set()); }}
           options={(["list", "tree", "grouped"] as const).map((id) => [id, t(`proc.${id}`)])} />
       </div>
 
-      {message && <div role="status" className="rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
+      {message && <Alert tone="good">{message}</Alert>}
 
       <div className="flex min-h-9 flex-wrap items-center gap-2">
         {current ? (
@@ -170,8 +173,8 @@ export default function Processes() {
                       {row.kind === "critical" && !isGroup && <Shield size={13} className="shrink-0 text-muted" aria-label={t("proc.critical")} />}
                       {row.heavy && <span title={t("proc.heavyHint")}><TriangleAlert size={13} className="shrink-0 text-amber-500" aria-label={t("proc.heavy")} /></span>}
                     </div>
-                    <span className="text-right">{known ? percent(row.cpu) : "—"}</span>
-                    <span className="text-right">{known ? size(row.memory, locale) : "—"}</span>
+                    <span className="rounded px-1 text-right" style={heat(known ? row.cpu / 50 : 0, "var(--s1)")}>{known ? percent(row.cpu) : "—"}</span>
+                    <span className="rounded px-1 text-right" style={heat(known ? row.memory / 2e9 : 0, "var(--s7)")}>{known ? size(row.memory, locale) : "—"}</span>
                     <span className="text-right">{known ? `${size(row.read + row.write, locale)}/s` : "—"}</span>
                     <span className="text-right">{percent(row.gpu)}</span>
                     <span className="text-right">{row.connections || "—"}</span>

@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## Sin publicar
+
+- Interfaz rediseñada, con gráficos, colores por situación y los dos estados de cada ajuste a la vista.
+- Análisis inteligente: recomendaciones agrupadas y justificadas, sin aplicar nada.
+- Salud de discos: SMART (SATA), registro de salud NVMe y temperatura, sin permisos de administrador.
+
 ## 0.1.0 (sin publicar)
 
 - Monitorización, procesos, limpieza, almacenamiento y duplicados.

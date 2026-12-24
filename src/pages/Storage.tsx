@@ -1,17 +1,19 @@
 import { listen } from "@tauri-apps/api/event";
-import { File as FileIcon, Folder } from "lucide-react";
+import { AlertTriangle, AppWindow, Code2, Copy, File as FileIcon, FileDown, Files, Folder, FolderTree, HardDrive, PackageOpen, PieChart, Scale, ScanSearch, Clock, X, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
-import { Button, Card, Checkbox, cn, Dialog } from "../components/ui";
+import { Bars, Donut, series } from "../components/chart";
+import { Alert, Button, Card, Checkbox, cn, Dialog, Loading, Section, Stat, Tabs } from "../components/ui";
 import { api, type DuplicateGroup, type FolderContents, type Slice, type StorageEntry, type StorageList, type StorageRoot, type StorageSummary } from "../lib/api";
 import { size } from "../lib/format";
 import { useStore, useT } from "../lib/store";
 
 const tabs = ["explore", "large", "old", "duplicates", "empty", "types", "projects"] as const;
+const tabIcons = { explore: FolderTree, large: Scale, old: Clock, duplicates: Copy, empty: PackageOpen, types: PieChart, projects: Code2 };
 type Tab = (typeof tabs)[number];
 const categories = ["video", "image", "audio", "document", "archive", "program", "code", "other"] as const;
 type Category = (typeof categories)[number];
-const control = "rounded-md border border-border bg-surface px-2 py-1.5";
+const control = "field";
 
 interface Chosen { entry: StorageEntry; folder: boolean }
 
@@ -160,14 +162,13 @@ export default function Storage() {
   const list = (entries: StorageEntry[], folder: boolean, detail?: (e: StorageEntry) => string) =>
     entries.length ? entries.map((e) => line(e, folder, { detail: detail?.(e) })) : <p className="text-muted">{t("store.nothing")}</p>;
 
-  const bars = (slices: Slice[], label: (key: string) => string) => slices.map((slice) => (
-    <div key={slice.key} className="py-1">
-      <div className="flex justify-between gap-2"><span>{label(slice.key)}</span><span className="tabular-nums text-muted">{bytes(slice.bytes)}</span></div>
-      <div className="h-1.5 overflow-hidden rounded bg-border">
-        <div className="h-full bg-accent" style={{ width: `${(100 * slice.bytes) / Math.max(1, slices[0].bytes)}%` }} />
-      </div>
-    </div>
-  ));
+  const bars = (slices: Slice[], label: (key: string) => string) =>
+    <Bars format={bytes} items={slices.map((slice) => ({ name: label(slice.key), value: slice.bytes }))} />;
+
+  // Fixed color per content type, whatever their order by size.
+  const parts = (slices: Slice[]) => categories.map((key, index) => ({
+    name: t(`store.${key}`), color: series[index], value: slices.find((s) => s.key === key)?.bytes ?? 0,
+  }));
 
   const picked = [...chosen.values()];
   const pickedBytes = picked.reduce((total, c) => total + (c.folder ? 0 : c.entry.size), 0);
@@ -175,38 +176,34 @@ export default function Storage() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted">{t("store.intro")}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2">{t("store.choose")}
+      <Card className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2"><HardDrive size={18} className="text-accent" />{t("store.choose")}
           <select value={root} onChange={(e) => setRoot(Number(e.target.value))} className={control} disabled={busy !== null}>
             {roots.map((r, index) => <option key={r.path} value={index}>{name(r.label)}</option>)}
           </select>
         </label>
-        <Button variant="primary" onClick={analyze} disabled={busy !== null || !roots.length}>{t("store.analyze")}</Button>
-        {summary && <Button disabled={busy !== null} onClick={() => api.exportStorage(summary.id).then((path) => setMessage(t("store.exported", { path }))).catch(fail)}>{t("store.export")}</Button>}
-        {(busy === "analyze" || busy === "compare") && <Button onClick={() => api.cancel().catch(fail)}>{t("clean.cancel")}</Button>}
-        <span aria-live="polite">
-          {busy === "analyze" ? t("store.walking", { files: walked.files.toLocaleString(locale), size: bytes(walked.bytes) })
-            : busy === "compare" ? t("store.comparing") : busy === "recycle" ? t("clean.working") : ""}
-        </span>
-      </div>
+        <Button variant="primary" onClick={analyze} disabled={busy !== null || !roots.length}><ScanSearch size={15} />{t("store.analyze")}</Button>
+        {summary && <Button disabled={busy !== null} onClick={() => api.exportStorage(summary.id).then((path) => setMessage(t("store.exported", { path }))).catch(fail)}><FileDown size={15} />{t("store.export")}</Button>}
+        {(busy === "analyze" || busy === "compare") && <Button onClick={() => api.cancel().catch(fail)}><X size={15} />{t("clean.cancel")}</Button>}
+        <p className="w-full text-muted">{t("store.intro")}</p>
+      </Card>
 
-      {message && <div role="status" className="break-all rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
+      {busy && <Loading label={busy === "analyze" ? t("store.walking", { files: walked.files.toLocaleString(locale), size: bytes(walked.bytes) })
+        : busy === "compare" ? t("store.comparing") : t("clean.working")} />}
+      {message && <Alert tone="good">{message}</Alert>}
 
       {summary && (
         <>
-          <p>
-            {t("store.total", { size: bytes(summary.size), files: summary.files.toLocaleString(locale) })}
-            {summary.unreadable > 0 && <span className="text-muted"> {t("store.unreadable", { n: summary.unreadable })}</span>}
-          </p>
-          <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
-            {tabs.map((id) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setChosen(new Map()); }}
-                className={cn("border-b-2 px-3 py-1.5", tab === id ? "border-accent font-semibold text-accent" : "border-transparent")}>
-                {t(`store.${id}`)}
-              </button>
-            ))}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Stat icon={HardDrive} label={t("store.totalSize")} value={bytes(summary.size)} />
+            <Stat icon={Files} tone="info" label={t("store.fileCount")} value={summary.files.toLocaleString(locale)} />
+            <Stat icon={AlertTriangle} tone={summary.unreadable > 0 ? "warn" : "good"} label={t("store.unreadCount")} value={summary.unreadable.toLocaleString(locale)} />
           </div>
+          <Section icon={PieChart} title={t("store.byType")}>
+            <Donut parts={parts(summary.categories)} total={bytes(summary.size)} caption={t("store.totalSize")} format={bytes} />
+          </Section>
+          <Tabs value={tab} onChange={(id) => { setTab(id); setChosen(new Map()); }}
+            options={tabs.map((id) => ({ id, label: t(`store.${id}`), icon: tabIcons[id] }))} />
 
           {picked.length > 0 && (
             <div className="sticky -top-6 z-10 bg-bg py-2">
@@ -227,7 +224,7 @@ export default function Storage() {
                 ))}
               </nav>
               {map.length > 0 && (
-                <div className="mb-3 h-56">
+                <div className="mb-3 h-64 overflow-hidden rounded-xl">
                   <ResponsiveContainer>
                     <Treemap data={map} dataKey="size" nameKey="name" stroke="var(--surface)" fill="var(--accent)" isAnimationActive={false}
                       onClick={(node) => { const id = (node as unknown as { id?: number }).id; if (id !== undefined) open(summary.id, id); }}>
@@ -282,10 +279,9 @@ export default function Storage() {
 
           {tab === "types" && (
             <div className="flex flex-col gap-2">
-              <Card><h3 className="mb-1 font-semibold">{t("store.byType")}</h3>{bars(summary.categories, (key) => t(`store.${key as Category}`))}</Card>
-              <Card><h3 className="mb-1 font-semibold">{t("store.byExtension")}</h3>{bars(summary.extensions, (key) => (key ? `.${key}` : t("store.noExtension")))}</Card>
+              <Section icon={FileIcon} title={t("store.byExtension")}>{bars(summary.extensions, (key) => (key ? `.${key}` : t("store.noExtension")))}</Section>
               <Card>
-                <h3 className="font-semibold">{t("store.apps")}</h3>
+                <h3 className="flex items-center gap-2 font-semibold"><AppWindow size={16} className="text-accent" />{t("store.apps")}</h3>
                 <p className="mb-2 text-muted">{t("store.appsHint")}</p>
                 {summary.applications.length ? summary.applications.map((e) => line(e, true, { pick: false })) : <p className="text-muted">{t("store.nothing")}</p>}
               </Card>
@@ -305,7 +301,7 @@ export default function Storage() {
 
       {excluded.length > 0 && (
         <Card>
-          <h3 className="mb-1 font-semibold">{t("store.excluded")}</h3>
+          <h3 className="mb-1 flex items-center gap-2 font-semibold"><EyeOff size={16} className="text-accent" />{t("store.excluded")}</h3>
           {excluded.map((path) => (
             <div key={path} className="flex items-center gap-2 border-t border-border py-1.5">
               <span className="min-w-0 flex-1 break-all">{path}</span>

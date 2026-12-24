@@ -1,10 +1,11 @@
 //! Diagnostics (read only) and the closed list of repair tools.
 use std::os::windows::process::CommandExt;
 
-use nitido_core::diagnose::{self, Battery, Disk, Driver, Network, Volume};
+use nitido_core::diagnose::{self, Battery, Driver, Network, Volume};
 use nitido_core::elevate::{self, Request};
 use nitido_core::events::{self, Recurring, Update};
 use nitido_core::repair::Repair;
+use nitido_core::smart::{self, DiskHealth};
 use serde::Serialize;
 
 use crate::commands::{blocking, record, text, windows_folder, Shared};
@@ -32,8 +33,8 @@ pub async fn maintenance_status() -> Result<Status, String> {
 }
 
 #[tauri::command]
-pub async fn disk_health() -> Result<Vec<Disk>, String> {
-    blocking(diagnose::disks).await
+pub async fn disk_health() -> Result<Vec<DiskHealth>, String> {
+    blocking(|| Ok::<_, String>(smart::disks())).await
 }
 
 #[tauri::command]

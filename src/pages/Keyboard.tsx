@@ -1,9 +1,10 @@
+import { ArrowRightLeft, Ban, Zap } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Dialog, Switch } from "../components/ui";
+import { Alert, Button, Dialog, Loading, Section, Switch } from "../components/ui";
 import { api, type KeyAction, type KeyboardConfig, type KeyboardView, type LauncherApp } from "../lib/api";
 import { useStore, useT } from "../lib/store";
 
-const control = "rounded-md border border-border bg-surface px-2 py-1.5";
+const control = "field";
 const ACTIONS = ["volumeUp", "volumeDown", "mute", "playPause", "next", "previous", "stop", "launcher", "openApp"] as const;
 
 export default function Keyboard() {
@@ -27,7 +28,7 @@ export default function Keyboard() {
   }, [fail]);
   useEffect(() => { refresh(); api.launcherApps().then(setApps).catch(fail); }, [refresh, fail]);
 
-  if (!view) return <p className="text-muted">{t("loading")}</p>;
+  if (!view) return <Loading label={t("loading")} />;
   const { config } = view;
   const active = config.profiles[config.active];
   const save = (change: Partial<KeyboardConfig>) => api.saveKeyboard({ ...config, ...change }).then(refresh).catch(fail);
@@ -52,8 +53,8 @@ export default function Keyboard() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-muted">{t("keys.intro")}</p>
-      {message && <div role="status" className="rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
-      <Card>
+      {message && <Alert tone="good">{message}</Alert>}
+      <Section icon={Zap} title={t("keys.shortcuts")}>
         <div className="flex items-center gap-3 py-1">
           <div className="min-w-0 flex-1"><div className="font-semibold">{t("keys.enable")}</div><div className="text-muted">{t("keys.enableInfo")}</div></div>
           <Switch label={t("keys.enable")} checked={config.enabled} onChange={(enabled) => save({ enabled })} />
@@ -72,7 +73,7 @@ export default function Keyboard() {
         </div>
         {active.bindings.map((binding, index) => (
           <div key={binding.keys} className="flex items-center gap-3 border-t border-border py-1.5">
-            <code className="w-44 shrink-0">{binding.keys}</code>
+            <kbd className="w-44 shrink-0 rounded-lg border border-border bg-surface-2 px-2 py-1 text-center font-mono text-xs">{binding.keys}</kbd>
             <span className="min-w-0 flex-1">{actionName(binding.action)}{view.failed.includes(binding.keys) && <span className="text-amber-500"> · {t("keys.taken", { keys: binding.keys })}</span>}</span>
             <Button variant="link" onClick={() => setBindings(active.bindings.filter((_, i) => i !== index))}>{t("keys.remove")}</Button>
           </div>
@@ -91,10 +92,8 @@ export default function Keyboard() {
           <Button variant="primary" disabled={!keys.trim() || (kind === "openApp" && !app)}
             onClick={() => { setBindings([...active.bindings, { keys: keys.trim(), action: kind === "openApp" ? { openApp: app } : kind }]); setKeys(""); }}>{t("keys.add")}</Button>
         </div>
-      </Card>
-      <Card>
-        <div className="font-semibold">{t("keys.excluded")}</div>
-        <p className="text-muted">{t("keys.excludedInfo")}</p>
+      </Section>
+      <Section icon={Ban} tone="neutral" title={t("keys.excluded")} subtitle={t("keys.excludedInfo")}>
         <div className="flex flex-wrap gap-2">
           {config.excluded.map((name) => (
             <Button key={name} onClick={() => save({ excluded: config.excluded.filter((e) => e !== name) })}>{name} ×</Button>
@@ -102,10 +101,8 @@ export default function Keyboard() {
           <input value={excluded} onChange={(e) => setExcluded(e.target.value)} placeholder="juego.exe" aria-label={t("keys.excluded")} className={control} />
           <Button disabled={!excluded.trim()} onClick={() => { save({ excluded: [...config.excluded, excluded.trim().toLowerCase()] }); setExcluded(""); }}>{t("keys.add")}</Button>
         </div>
-      </Card>
-      <Card>
-        <div className="font-semibold">{t("keys.map")}</div>
-        <p className="text-muted">{t("keys.mapInfo")}</p>
+      </Section>
+      <Section icon={ArrowRightLeft} tone="warn" title={t("keys.map")} subtitle={t("keys.mapInfo")}>
         {mapping.map(([physical, produces]) => (
           <div key={physical} className="flex items-center gap-3 border-t border-border py-1.5">
             <span className="flex-1">{keyName(physical)} → {keyName(produces)}</span>
@@ -126,8 +123,8 @@ export default function Keyboard() {
           <Button variant="primary" disabled={!mapping.length} onClick={() => setAsking("apply")}>{t("keys.applyMap")}</Button>
           <Button disabled={view.mapping === null} onClick={() => setAsking("clear")}>{t("keys.clearMap")}</Button>
         </div>
-      </Card>
-      <p className="text-muted">{t("keys.fn")}</p>
+      </Section>
+      <Alert>{t("keys.fn")}</Alert>
       <Dialog open={asking !== null} onClose={() => setAsking(null)} title={t(asking === "clear" ? "keys.clearMap" : "keys.applyMap")}>
         {asking === "apply" && <div>{mapping.map(([a, b]) => <div key={a}>{keyName(a)} → {keyName(b)}</div>)}</div>}
         <p className="text-muted">{t("keys.confirm")}</p>

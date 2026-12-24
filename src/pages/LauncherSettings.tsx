@@ -1,9 +1,10 @@
+import { LayoutGrid, Rocket, SquareArrowOutUpRight } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Switch } from "../components/ui";
+import { Alert, Button, Loading, Section, Switch } from "../components/ui";
 import { api, type LauncherConfig } from "../lib/api";
 import { useStore, useT } from "../lib/store";
 
-const control = "rounded-md border border-border bg-surface px-2 py-1.5";
+const control = "field";
 
 export default function LauncherSettings() {
   const t = useT();
@@ -16,7 +17,7 @@ export default function LauncherSettings() {
   }, [fail]);
   useEffect(() => { refresh(); }, [refresh]);
 
-  if (!view) return <p className="text-muted">{t("loading")}</p>;
+  if (!view) return <Loading label={t("loading")} />;
   const { config } = view;
   const save = (change: Partial<LauncherConfig>) => api.saveLauncher({ ...config, ...change }).then(refresh).catch(fail);
   const number = (key: "columns" | "rows" | "iconSize", min: number, max: number, step = 1) => (
@@ -34,8 +35,8 @@ export default function LauncherSettings() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted">{t("launch.intro")}</p>
-      <Card>
+      <Alert>{t("launch.intro")}</Alert>
+      <Section icon={Rocket} title={t("launch.activation")}>
         {toggle(t("launch.enable"), t("launch.enableInfo"), config.enabled, (enabled) => save({ enabled }))}
         {toggle(t("launch.startup"), t("launch.startupInfo"), view.startWithWindows, (on) => api.setStartWithWindows(on).then(refresh).catch(fail))}
         <div className="flex flex-wrap items-center gap-2 border-t border-border py-2">
@@ -43,10 +44,10 @@ export default function LauncherSettings() {
           <input value={hotkey} onChange={(e) => setHotkey(e.target.value)} aria-label={t("launch.hotkey")} className={control} />
           <Button disabled={hotkey === config.hotkey} onClick={() => save({ hotkey })}>{t("keys.save")}</Button>
         </div>
-        {view.failed.includes(config.hotkey) && <p className="text-amber-500">{t("keys.taken", { keys: config.hotkey })}</p>}
-        <Button variant="primary" onClick={() => api.openLauncher().catch(fail)}>{t("launch.open")}</Button>
-      </Card>
-      <Card>
+        {view.failed.includes(config.hotkey) && <Alert tone="warn">{t("keys.taken", { keys: config.hotkey })}</Alert>}
+        <Button variant="primary" className="mt-2" onClick={() => api.openLauncher().catch(fail)}><SquareArrowOutUpRight size={15} />{t("launch.open")}</Button>
+      </Section>
+      <Section icon={LayoutGrid} title={t("launch.look")}>
         {number("columns", 3, 12)}
         {number("rows", 2, 10)}
         {number("iconSize", 32, 128, 8)}
@@ -57,7 +58,10 @@ export default function LauncherSettings() {
             {(["dark", "light", "blue", "green", "purple"] as const).map((id) => <option key={id} value={id}>{t(`launch.bg.${id}`)}</option>)}
           </select>
         </label>
-      </Card>
+        <div aria-hidden className="mt-3 grid justify-center gap-2 rounded-xl bg-surface-2 p-4" style={{ gridTemplateColumns: `repeat(${config.columns}, 1.25rem)` }}>
+          {Array.from({ length: config.columns * config.rows }, (_, i) => <span key={i} className="size-5 rounded-md bg-accent/40" />)}
+        </div>
+      </Section>
     </div>
   );
 }

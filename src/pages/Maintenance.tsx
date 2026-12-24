@@ -1,10 +1,13 @@
+import { BatteryMedium, CircuitBoard, HardDrive, History, Network as NetworkIcon, OctagonAlert, Wrench } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Button, Card, cn, Dialog } from "../components/ui";
-import { api, type Disk, type Driver, type MaintenanceStatus, type Network, type Recurring, type Repair, type UpdateResult } from "../lib/api";
-import { size } from "../lib/format";
+import { Bars, Ring } from "../components/chart";
+import { Alert, Badge, Button, Card, Dialog, Loading, Section, Tabs } from "../components/ui";
+import { DiskCard } from "../components/disks";
+import { api, type DiskHealth, type Driver, type MaintenanceStatus, type Network, type Recurring, type Repair, type UpdateResult } from "../lib/api";
 import { useStore, useT } from "../lib/store";
 
 const tabs = ["repair", "disks", "errors", "update", "drivers", "network"] as const;
+const tabIcons = { repair: Wrench, disks: HardDrive, errors: OctagonAlert, update: History, drivers: CircuitBoard, network: NetworkIcon };
 
 /** Loads when first shown; `undefined` while loading. */
 function useLoad<T>(load: () => Promise<T>) {
@@ -16,7 +19,7 @@ function useLoad<T>(load: () => Promise<T>) {
 
 function Action({ title, info, children }: { title: string; info: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 border-t border-border py-2">
+    <div className="flex flex-wrap items-center gap-3 border-t border-border py-2 first:border-t-0">
       <div className="min-w-0 flex-1">
         <div className="font-semibold">{title}</div>
         <div className="text-muted">{info}</div>
@@ -57,20 +60,15 @@ function Repairs({ start, busy }: { start: Start; busy: boolean }) {
 
 function Disks({ status, start, busy }: { status: MaintenanceStatus; start: Start; busy: boolean }) {
   const t = useT();
-  const language = useStore((s) => s.settings.language);
-  const disks = useLoad<Disk[]>(api.diskHealth);
+  const disks = useLoad<DiskHealth[]>(api.diskHealth);
   return (
     <>
-      <Card>
-        <h3 className="mb-1 font-semibold">{t("maint.health")}</h3>
-        <p className="text-muted">{t("maint.healthNote")}</p>
-        {!disks ? <p>{t("loading")}</p> : disks.map((disk, index) => (
-          <div key={index} className="flex gap-3 border-t border-border py-1.5">
-            <span className="min-w-0 flex-1">{disk.name} <span className="text-muted">· {disk.media.toUpperCase()} · {size(disk.bytes, language)}</span></span>
-            <span className={disk.health === "healthy" ? "text-muted" : "font-semibold text-amber-500"}>{t(`maint.${disk.health}`)}</span>
-          </div>
-        ))}
-      </Card>
+      <p className="text-muted">{t("smart.note")}</p>
+      {!disks ? <Loading label={t("loading")} /> : (
+        <div className="grid items-start gap-3 lg:grid-cols-2">
+          {disks.map((disk, index) => <DiskCard key={index} disk={disk} />)}
+        </div>
+      )}
       <Card>
         {status.volumes.map((volume) => (
           <Action key={volume.drive} title={`${volume.drive} ${volume.file_system}`} info={t("maint.volumeInfo")}>
@@ -87,19 +85,27 @@ function Errors() {
   const t = useT();
   const language = useStore((s) => s.settings.language);
   const errors = useLoad<Recurring[]>(api.recurringErrors);
-  if (!errors) return <p className="text-muted">{t("loading")}</p>;
+  if (!errors) return <Loading label={t("loading")} />;
   return (
+    <>
+    {errors.length > 0 && (
+      <Section icon={OctagonAlert} tone="warn" title={t("maint.frequent")}>
+        <Bars color="var(--warn)" format={(n) => t("maint.times", { n })}
+          items={[...errors].sort((a, b) => b.count - a.count).slice(0, 6).map((e) => ({ name: `${e.provider} · ${e.event}`, value: e.count }))} />
+      </Section>
+    )}
     <Card>
       <p className="text-muted">{t("maint.errorsNote")}</p>
       {errors.length === 0 && <p>{t("maint.noErrors")}</p>}
       {errors.map((e) => (
         <div key={`${e.log}${e.provider}${e.event}`} className="border-t border-border py-2">
-          <div className="font-semibold">{e.provider} · {e.event}{e.critical && <span className="text-amber-500"> · {t("maint.critical")}</span>}</div>
+          <div className="font-semibold">{e.provider} · {e.event}{e.critical && <Badge tone="bad">{t("maint.critical")}</Badge>}</div>
           <div className="text-muted">{e.log} · {t("maint.times", { n: e.count })} · {new Date(e.last).toLocaleString(language)}</div>
           {e.message && <div className="line-clamp-3 break-words" title={e.message}>{e.message}</div>}
         </div>
       ))}
     </Card>
+    </>
   );
 }
 
@@ -113,12 +119,15 @@ function Updates() {
       <Action title="Windows Update" info={t("maint.updateNote")}>
         <Button onClick={() => api.openWindowsTool("update").catch(fail)}>{t("maint.open")}</Button>
       </Action>
-      {!updates ? <p>{t("loading")}</p> : (
+      {!updates ? <Loading label={t("loading")} /> : (
         <>
-          <p>{t("maint.updateCount", { n: updates.length, failed: updates.filter((u) => !u.ok).length })}</p>
+          <div className="my-3 flex flex-wrap items-center gap-4">
+            <Ring size={96} color="var(--good)" value={(100 * updates.filter((u) => u.ok).length) / Math.max(1, updates.length)} label={t("maint.installed")} />
+            <p>{t("maint.updateCount", { n: updates.length, failed: updates.filter((u) => !u.ok).length })}</p>
+          </div>
           {[...updates].sort((a, b) => Number(a.ok) - Number(b.ok)).map((u, index) => (
             <div key={index} className="border-t border-border py-1.5">
-              <div className={cn(!u.ok && "text-amber-500")}>{u.message || t(u.ok ? "maint.installed" : "maint.failed")}</div>
+              <div className="flex flex-wrap items-center gap-2"><Badge tone={u.ok ? "good" : "bad"}>{t(u.ok ? "maint.installed" : "maint.failed")}</Badge><span>{u.message}</span></div>
               <div className="text-muted">{new Date(u.time).toLocaleString(language)}</div>
             </div>
           ))}
@@ -132,20 +141,22 @@ function Drivers() {
   const t = useT();
   const drivers = useLoad<Driver[]>(api.listDrivers);
   const [search, setSearch] = useState("");
-  if (!drivers) return <p className="text-muted">{t("loading")}</p>;
+  if (!drivers) return <Loading label={t("loading")} />;
   const needle = search.trim().toLowerCase();
   const shown = drivers.filter((d) => !needle || `${d.device} ${d.vendor}`.toLowerCase().includes(needle));
   return (
     <Card>
       <p className="text-muted">{t("maint.driversNote")}</p>
       <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("maint.searchDriver")} aria-label={t("maint.searchDriver")}
-        className="my-2 w-full rounded-md border border-border bg-surface px-2 py-1.5" />
+        className="field my-2 w-full" />
       {shown.map((d, index) => (
         <div key={index} className="border-t border-border py-1.5">
           <div className="break-all font-semibold">{d.device}</div>
           <div className="text-muted">{[d.vendor, d.version, d.date].filter(Boolean).join(" · ")}</div>
-          {d.problem !== 0 && <div className="text-amber-500">{t("maint.problem", { n: d.problem })}</div>}
-          {!d.signed && <div className="text-amber-500">{t("maint.unsigned")}</div>}
+          <div className="flex flex-wrap gap-1">
+            {d.problem !== 0 && <Badge tone="bad">{t("maint.problem", { n: d.problem })}</Badge>}
+            {!d.signed && <Badge tone="warn">{t("maint.unsigned")}</Badge>}
+          </div>
         </div>
       ))}
     </Card>
@@ -158,7 +169,7 @@ function Net() {
   const [result, setResult] = useState<Network>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const yes = (value: boolean) => <span className={value ? "" : "text-amber-500"}>{t(value ? "maint.ok" : "maint.noAnswer")}</span>;
+  const yes = (value: boolean) => <Badge tone={value ? "good" : "bad"}>{t(value ? "maint.ok" : "maint.noAnswer")}</Badge>;
   return (
     <Card>
       <Action title={t("maint.diagnose")} info={t("maint.diagnoseInfo")}>
@@ -194,7 +205,8 @@ export default function Maintenance() {
   const language = useStore((s) => s.settings.language);
   const fail = useStore((s) => s.fail);
   const [status, setStatus] = useState<MaintenanceStatus>();
-  const [tab, setTab] = useState<(typeof tabs)[number]>("repair");
+  const [tab, setTab] = useState<(typeof tabs)[number]>(
+    () => tabs.find((id) => id === useStore.getState().tab) ?? "repair");
   const [asking, setAsking] = useState<Repair | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -234,27 +246,17 @@ export default function Maintenance() {
 
   return (
     <div className="flex flex-col gap-3">
-      {status.pendingReboot.length > 0 && (
-        <div role="status" className="rounded-md border border-amber-500/60 bg-amber-500/10 p-3">
-          {t("maint.pending")}: {status.pendingReboot.map((r) => t(`maint.reason.${r}`)).join(", ")}.
-        </div>
-      )}
+      {status.pendingReboot.length > 0 && <Alert tone="warn">{t("maint.pending")}: {status.pendingReboot.map((r) => t(`maint.reason.${r}`)).join(", ")}.</Alert>}
       {status.hasBattery && (
         <Card>
+          <BatteryMedium size={18} className="text-accent" />
           <Action title={t("maint.battery")} info={battery || t("maint.batteryInfo")}>
             <Button onClick={readBattery}>{t("maint.run")}</Button>
           </Action>
         </Card>
       )}
-      <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
-        {tabs.map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={cn("border-b-2 px-3 py-1.5", tab === id ? "border-accent font-semibold text-accent" : "border-transparent")}>
-            {t(`maint.tab.${id}`)}
-          </button>
-        ))}
-      </div>
-      {message && <div role="status" className="rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
+      <Tabs value={tab} onChange={setTab} options={tabs.map((id) => ({ id, label: t(`maint.tab.${id}`), icon: tabIcons[id] }))} />
+      {message && <Alert>{message}</Alert>}
       {tab === "repair" && <Repairs start={setAsking} busy={busy} />}
       {tab === "disks" && <Disks status={status} start={setAsking} busy={busy} />}
       {tab === "errors" && <Errors />}

@@ -6,6 +6,8 @@ category = "diagnostics"
 risk = "low"
 restart = false
 name = { es = "Datos de diagnóstico opcionales", en = "Optional diagnostic data" }
+applied = { es = "Solo obligatorios", en = "Required only" }
+normal = { es = "Opcionales permitidos", en = "Optional allowed" }
 description = { es = "Limita el envío a los datos obligatorios.", en = "Limits sending to required data." }
 affects = { es = "Uso de apps y navegación, diagnóstico ampliado.", en = "App and browsing usage, enhanced diagnostics." }
 effect = { es = "Los datos obligatorios se siguen enviando. Configuración mostrará que lo gestiona la organización.", en = "Required data is still sent. Settings will say your organization manages it." }
@@ -20,6 +22,8 @@ category = "diagnostics"
 risk = "low"
 restart = false
 name = { es = "Personalización basada en diagnósticos", en = "Tailored experiences" }
+applied = { es = "Bloqueada", en = "Blocked" }
+normal = { es = "Permitida", en = "Allowed" }
 description = { es = "Evita que los diagnósticos se usen para sugerencias y anuncios.", en = "Stops diagnostics being used for tips and adverts." }
 affects = { es = "Datos de diagnóstico usados para personalizar.", en = "Diagnostic data used for personalization." }
 effect = { es = "Menos sugerencias personalizadas.", en = "Fewer personalized tips." }
@@ -34,6 +38,8 @@ category = "ads"
 risk = "low"
 restart = false
 name = { es = "Identificador publicitario", en = "Advertising ID" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Impide que las apps usen tu identificador para anuncios.", en = "Stops apps using your ID for adverts." }
 affects = { es = "Seguimiento publicitario entre apps.", en = "Cross-app ad tracking." }
 effect = { es = "Seguirá habiendo anuncios, menos personalizados.", en = "Adverts remain, less targeted." }
@@ -48,6 +54,8 @@ category = "diagnostics"
 risk = "medium"
 restart = false
 name = { es = "Informes de errores", en = "Error reporting" }
+applied = { es = "Desactivados", en = "Off" }
+normal = { es = "Activados", en = "On" }
 description = { es = "Deja de enviar informes de fallos de tu usuario.", en = "Stops sending your crash reports." }
 affects = { es = "Volcados y datos de programas que fallan.", en = "Dumps and data from crashing programs." }
 effect = { es = "Microsoft y los fabricantes no recibirán tus fallos.", en = "Microsoft and vendors will not receive your crashes." }
@@ -62,6 +70,8 @@ category = "diagnostics"
 risk = "low"
 restart = false
 name = { es = "Solicitudes de comentarios", en = "Feedback requests" }
+applied = { es = "Bloqueadas", en = "Blocked" }
+normal = { es = "Permitidas", en = "Allowed" }
 description = { es = "Windows deja de pedirte opinión.", en = "Windows stops asking for feedback." }
 affects = { es = "Encuestas emergentes.", en = "Survey pop-ups." }
 effect = { es = "Ninguna.", en = "None." }
@@ -76,6 +86,8 @@ category = "tracking"
 risk = "low"
 restart = true
 name = { es = "Historial de actividad", en = "Activity history" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "No publica ni sube tu actividad.", en = "Does not publish or upload your activity." }
 affects = { es = "Apps, archivos y páginas que abres.", en = "Apps, files and pages you open." }
 effect = { es = "Sin historial de actividad entre equipos.", en = "No activity history across devices." }
@@ -91,6 +103,8 @@ category = "tracking"
 risk = "low"
 restart = false
 name = { es = "Seguimiento de apps abiertas", en = "App launch tracking" }
+applied = { es = "Desactivado", en = "Off" }
+normal = { es = "Activado", en = "On" }
 description = { es = "Windows no registra qué apps abres.", en = "Windows does not record which apps you open." }
 affects = { es = "Frecuencia de uso de aplicaciones.", en = "How often you use applications." }
 effect = { es = "El menú Inicio no mostrará las más usadas.", en = "Start will not show most used apps." }
@@ -105,6 +119,8 @@ category = "ads"
 risk = "low"
 restart = false
 name = { es = "Sugerencias del menú Inicio", en = "Start menu suggestions" }
+applied = { es = "Ocultas", en = "Hidden" }
+normal = { es = "Visibles", en = "Shown" }
 description = { es = "Quita recomendaciones de apps y consejos en Inicio.", en = "Removes app recommendations and tips in Start." }
 affects = { es = "Contenido promocional.", en = "Promotional content." }
 effect = { es = "Ninguna.", en = "None." }
@@ -121,6 +137,8 @@ category = "ads"
 risk = "low"
 restart = false
 name = { es = "Anuncios en la pantalla de bloqueo", en = "Lock screen adverts" }
+applied = { es = "Bloqueados", en = "Blocked" }
+normal = { es = "Permitidos", en = "Allowed" }
 description = { es = "Quita consejos y promociones de la pantalla de bloqueo.", en = "Removes tips and promotions on the lock screen." }
 affects = { es = "Contenido promocional.", en = "Promotional content." }
 effect = { es = "Ninguna.", en = "None." }
@@ -136,6 +154,8 @@ category = "ads"
 risk = "low"
 restart = false
 name = { es = "Contenido promocional en Configuración", en = "Promotions in Settings" }
+applied = { es = "Oculto", en = "Hidden" }
+normal = { es = "Visible", en = "Shown" }
 description = { es = "Quita sugerencias dentro de Configuración.", en = "Removes suggestions inside Settings." }
 affects = { es = "Contenido promocional.", en = "Promotional content." }
 effect = { es = "Ninguna.", en = "None." }
@@ -152,6 +172,8 @@ category = "ads"
 risk = "low"
 restart = false
 name = { es = "Apps promocionadas", en = "Promoted apps" }
+applied = { es = "Bloqueadas", en = "Blocked" }
+normal = { es = "Permitidas", en = "Allowed" }
 description = { es = "Windows no instala ni sugiere apps patrocinadas.", en = "Windows does not install or suggest sponsored apps." }
 affects = { es = "Instalación silenciosa de aplicaciones.", en = "Silent app installation." }
 effect = { es = "Ninguna. No desinstala las que ya estén.", en = "None. Does not remove those already installed." }
@@ -168,6 +190,8 @@ category = "search"
 risk = "low"
 restart = true
 name = { es = "Resultados web en la búsqueda", en = "Web results in search" }
+applied = { es = "Desactivados", en = "Off" }
+normal = { es = "Activados", en = "On" }
 description = { es = "La búsqueda de Windows deja de consultar Bing.", en = "Windows search stops querying Bing." }
 affects = { es = "Lo que escribes en la búsqueda.", en = "What you type into search." }
 effect = { es = "Sin resultados web. Algunas compilaciones recientes ignoran este valor.", en = "No web results. Some recent builds ignore this value." }
@@ -183,6 +207,8 @@ category = "search"
 risk = "low"
 restart = false
 name = { es = "Historial de búsqueda local", en = "Local search history" }
+applied = { es = "No se guarda", en = "Not kept" }
+normal = { es = "Se guarda", en = "Kept" }
 description = { es = "No guarda lo que buscas en este equipo.", en = "Does not keep what you search for on this device." }
 affects = { es = "Historial de búsquedas.", en = "Search history." }
 effect = { es = "Menos sugerencias al buscar.", en = "Fewer suggestions when searching." }
@@ -198,6 +224,8 @@ risk = "low"
 restart = true
 min_build = 22000
 name = { es = "Widgets", en = "Widgets" }
+applied = { es = "Desactivados", en = "Off" }
+normal = { es = "Activados", en = "On" }
 description = { es = "Desactiva el panel de widgets y sus noticias.", en = "Turns off the widgets board and its news." }
 affects = { es = "Contenido informativo en línea.", en = "Online content." }
 effect = { es = "El botón y el panel desaparecen.", en = "The button and board disappear." }
@@ -213,6 +241,8 @@ risk = "low"
 restart = true
 max_build = 21999
 name = { es = "Noticias e intereses", en = "News and interests" }
+applied = { es = "Ocultas", en = "Hidden" }
+normal = { es = "Visibles", en = "Shown" }
 description = { es = "Quita las noticias de la barra de tareas de Windows 10.", en = "Removes the Windows 10 taskbar news." }
 affects = { es = "Contenido informativo en línea.", en = "Online content." }
 effect = { es = "Sin el botón del tiempo y noticias.", en = "No weather and news button." }
@@ -227,6 +257,8 @@ category = "edge"
 risk = "low"
 restart = true
 name = { es = "Sugerencias de búsqueda de Edge", en = "Edge search suggestions" }
+applied = { es = "Desactivadas", en = "Off" }
+normal = { es = "Activadas", en = "On" }
 description = { es = "Edge no envía lo que escribes para sugerir.", en = "Edge does not send what you type for suggestions." }
 affects = { es = "Texto de la barra de direcciones.", en = "Address bar text." }
 effect = { es = "Sin sugerencias en línea. Edge dirá que lo gestiona la organización.", en = "No online suggestions. Edge will say it is managed." }
@@ -241,6 +273,8 @@ category = "edge"
 risk = "low"
 restart = true
 name = { es = "Diagnósticos de Edge", en = "Edge diagnostics" }
+applied = { es = "Desactivados", en = "Off" }
+normal = { es = "Activados", en = "On" }
 description = { es = "Edge no envía datos de diagnóstico.", en = "Edge sends no diagnostic data." }
 affects = { es = "Uso y fallos del navegador.", en = "Browser usage and crashes." }
 effect = { es = "Edge dirá que lo gestiona la organización.", en = "Edge will say it is managed." }
@@ -255,6 +289,8 @@ category = "input"
 risk = "low"
 restart = false
 name = { es = "Personalización de escritura", en = "Typing personalization" }
+applied = { es = "Bloqueada", en = "Blocked" }
+normal = { es = "Permitida", en = "Allowed" }
 description = { es = "No recopila palabras para mejorar el diccionario.", en = "Does not collect words to improve the dictionary." }
 affects = { es = "Texto y escritura manual.", en = "Typed text and handwriting." }
 effect = { es = "Menos predicciones personalizadas.", en = "Fewer personalized predictions." }
@@ -271,6 +307,8 @@ category = "input"
 risk = "medium"
 restart = false
 name = { es = "Reconocimiento de voz en línea", en = "Online speech recognition" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "La voz no se envía a Microsoft.", en = "Your voice is not sent to Microsoft." }
 affects = { es = "Grabaciones de voz.", en = "Voice recordings." }
 effect = { es = "El dictado en línea deja de funcionar.", en = "Online dictation stops working." }
@@ -285,6 +323,8 @@ category = "permissions"
 risk = "medium"
 restart = false
 name = { es = "Acceso a la ubicación", en = "Access to location" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Deniega el acceso de las apps a la ubicación para tu usuario.", en = "Denies apps access to location for your user." }
 affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
 effect = { es = "Las apps que necesiten la ubicación dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need location will stop working with it, including calls and maps." }
@@ -299,6 +339,8 @@ category = "permissions"
 risk = "medium"
 restart = false
 name = { es = "Acceso a la cámara", en = "Access to the camera" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Deniega el acceso de las apps a la cámara para tu usuario.", en = "Denies apps access to the camera for your user." }
 affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
 effect = { es = "Las apps que necesiten la cámara dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need the camera will stop working with it, including calls and maps." }
@@ -313,6 +355,8 @@ category = "permissions"
 risk = "medium"
 restart = false
 name = { es = "Acceso a el micrófono", en = "Access to the microphone" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Deniega el acceso de las apps a el micrófono para tu usuario.", en = "Denies apps access to the microphone for your user." }
 affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
 effect = { es = "Las apps que necesiten el micrófono dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need the microphone will stop working with it, including calls and maps." }
@@ -327,6 +371,8 @@ category = "permissions"
 risk = "medium"
 restart = false
 name = { es = "Acceso a los contactos", en = "Access to contacts" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Deniega el acceso de las apps a los contactos para tu usuario.", en = "Denies apps access to contacts for your user." }
 affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
 effect = { es = "Las apps que necesiten los contactos dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need contacts will stop working with it, including calls and maps." }
@@ -341,6 +387,8 @@ category = "permissions"
 risk = "medium"
 restart = false
 name = { es = "Acceso a el calendario", en = "Access to the calendar" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Deniega el acceso de las apps a el calendario para tu usuario.", en = "Denies apps access to the calendar for your user." }
 affects = { es = "Permisos de aplicaciones.", en = "App permissions." }
 effect = { es = "Las apps que necesiten el calendario dejarán de funcionar con ello, incluidas videollamadas y mapas.", en = "Apps that need the calendar will stop working with it, including calls and maps." }
@@ -356,6 +404,8 @@ risk = "medium"
 restart = false
 max_build = 21999
 name = { es = "Apps en segundo plano", en = "Background apps" }
+applied = { es = "Bloqueadas", en = "Blocked" }
+normal = { es = "Permitidas", en = "Allowed" }
 description = { es = "Las apps de la Store no se ejecutan en segundo plano.", en = "Store apps do not run in the background." }
 affects = { es = "Actividad y notificaciones.", en = "Activity and notifications." }
 effect = { es = "Pueden llegar tarde correos y notificaciones.", en = "Mail and notifications may arrive late." }
@@ -370,6 +420,8 @@ category = "tracking"
 risk = "medium"
 restart = true
 name = { es = "Sincronización de configuración", en = "Settings sync" }
+applied = { es = "Desactivada", en = "Off" }
+normal = { es = "Activada", en = "On" }
 description = { es = "No sube tus ajustes a tu cuenta.", en = "Does not upload your settings to your account." }
 affects = { es = "Ajustes, idioma y contraseñas sincronizadas.", en = "Settings, language and synced passwords." }
 effect = { es = "Tus otros equipos no recibirán estos ajustes.", en = "Your other devices will not receive these settings." }
@@ -385,6 +437,8 @@ category = "content"
 risk = "low"
 restart = false
 name = { es = "Windows Spotlight", en = "Windows Spotlight" }
+applied = { es = "Desactivado", en = "Off" }
+normal = { es = "Activado", en = "On" }
 description = { es = "La pantalla de bloqueo no descarga imágenes de Microsoft.", en = "The lock screen does not download Microsoft images." }
 affects = { es = "Contenido en línea.", en = "Online content." }
 effect = { es = "Elige después una imagen fija en Configuración.", en = "Pick a still image in Settings afterwards." }
@@ -400,6 +454,8 @@ risk = "low"
 restart = true
 min_build = 22000
 name = { es = "Copilot", en = "Copilot" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Aplica la directiva de desactivación.", en = "Applies the turn-off policy." }
 affects = { es = "Asistente de IA.", en = "AI assistant." }
 effect = { es = "Las versiones recientes de Copilot son una app: quítala en Bloatware.", en = "Recent Copilot is an app: remove it under Bloatware." }
@@ -415,6 +471,8 @@ risk = "low"
 restart = true
 min_build = 26100
 name = { es = "Capturas de Recall", en = "Recall snapshots" }
+applied = { es = "Bloqueadas", en = "Blocked" }
+normal = { es = "Permitidas", en = "Allowed" }
 description = { es = "Impide guardar capturas de pantalla para Recall.", en = "Prevents saving screen snapshots for Recall." }
 affects = { es = "Capturas de tu actividad.", en = "Snapshots of your activity." }
 effect = { es = "Recall no funcionará. Las capturas existentes se borran desde Configuración.", en = "Recall will not work. Delete existing snapshots in Settings." }
@@ -430,6 +488,8 @@ risk = "low"
 restart = true
 min_build = 26100
 name = { es = "Click to Do", en = "Click to Do" }
+applied = { es = "Bloqueado", en = "Blocked" }
+normal = { es = "Permitido", en = "Allowed" }
 description = { es = "Desactiva el análisis de pantalla para acciones con IA.", en = "Turns off screen analysis for AI actions." }
 affects = { es = "Contenido en pantalla.", en = "On-screen content." }
 effect = { es = "Sin Click to Do.", en = "No Click to Do." }

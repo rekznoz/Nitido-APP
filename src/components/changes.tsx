@@ -12,8 +12,9 @@ export function useDescribe(privacy: PrivacyItem[], services: Service[], schemes
   return (change: Change): { title: string; detail: string; admin: boolean } => {
     if ("privacy" in change) {
       const item = privacy.find((p) => p.id === change.privacy.id);
+      const state = (apply: boolean) => (apply ? item?.applied : item?.normal)?.[language] ?? "";
       return {
-        title: item?.name[language] ?? change.privacy.id,
+        title: `${item?.name[language] ?? change.privacy.id}: ${state(!change.privacy.private)} → ${state(change.privacy.private)}`,
         detail: change.privacy.private ? item?.effect[language] ?? "" : t("privacy.restoreDefault"),
         admin: item?.needsAdmin ?? false,
       };

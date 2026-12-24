@@ -1,6 +1,7 @@
+import { Cpu, Gauge, HardDrive, MemoryStick, Network, Plug } from "lucide-react";
 import { useState } from "react";
-import { Chart } from "../components/chart";
-import { Card } from "../components/ui";
+import { Chart, series } from "../components/chart";
+import { Card, Loading, Section } from "../components/ui";
 import { api, type Connection, type Performance as Reading } from "../lib/api";
 import { number, size } from "../lib/format";
 import { useStore, useT } from "../lib/store";
@@ -11,9 +12,9 @@ const push = (values: number[] = [], value: number) => [...values.slice(-59), va
 
 function Facts({ items }: { items: [string, string][] }) {
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
       {items.map(([name, value]) => (
-        <div key={name}><dt className="text-muted">{name}</dt><dd className="tabular-nums">{value}</dd></div>
+        <div key={name} className="rounded-xl bg-surface-2 px-3 py-2"><dt className="text-xs text-muted">{name}</dt><dd className="font-semibold tabular-nums">{value}</dd></div>
       ))}
     </dl>
   );
@@ -41,7 +42,7 @@ export default function Performance() {
   });
   usePoll(api.connections, setConnections);
 
-  if (!reading) return <p className="text-muted">{t("loading")}</p>;
+  if (!reading) return <Loading label={t("loading")} />;
 
   const bytes = (value: number | null) => (value === null ? t("home.unavailable") : size(value, locale));
   const rate = (value: number) => `${size(value, locale)}/s`;
@@ -54,7 +55,7 @@ export default function Performance() {
 
   return (
     <div className="flex flex-col gap-3">
-      <Chart title={t("home.cpu")} detail={`${Math.round(cpu.total)} %`} values={history.cpu ?? []} />
+      <Chart icon={Cpu} color={series[0]} title={t("home.cpu")} detail={`${t("perf.total")} ${number(cpu.total, locale)} %`} values={history.cpu ?? []} />
       <Card className="flex flex-col gap-3">
         <Facts items={[
           [t("perf.total"), `${number(cpu.total, locale)} %`],
@@ -64,8 +65,8 @@ export default function Performance() {
           <div className="mb-1 text-muted">{t("perf.cores")}</div>
           <div className="flex h-16 items-end gap-1">
             {cpu.perCore.map((use, index) => (
-              <div key={index} className="relative h-full flex-1 overflow-hidden rounded bg-border" title={`${index}: ${Math.round(use)} %`}>
-                <div className="absolute bottom-0 w-full bg-accent" style={{ height: `${use}%` }} />
+              <div key={index} className="relative h-full flex-1 overflow-hidden rounded-md bg-muted/15" title={`${index}: ${Math.round(use)} %`}>
+                <div className="absolute bottom-0 w-full rounded-md" style={{ height: `${use}%`, background: series[0] }} />
               </div>
             ))}
           </div>
@@ -73,7 +74,7 @@ export default function Performance() {
         <p className="text-muted">{t("perf.cpuTemperature")}</p>
       </Card>
 
-      <Chart title={t("home.memory")} detail={`${bytes(memory.used)} / ${bytes(memory.total)}`} values={history.memory ?? []} />
+      <Chart icon={MemoryStick} color={series[6]} title={t("home.memory")} detail={`${bytes(memory.used)} / ${bytes(memory.total)}`} values={history.memory ?? []} />
       <Card>
         <Facts items={[
           [t("perf.used"), bytes(memory.used)],
@@ -86,7 +87,7 @@ export default function Performance() {
 
       {gpus.map((gpu) => (
         <div key={gpu.name} className="flex flex-col gap-2">
-          <Chart title={gpu.name} detail={gpu.usage === null ? t("home.unavailable") : `${Math.round(gpu.usage)} %`}
+          <Chart icon={Gauge} color={series[2]} title={gpu.name} detail={gpu.usage === null ? t("home.unavailable") : `${Math.round(gpu.usage)} %`}
             values={history[`gpu ${gpu.name}`] ?? []} />
           <Card>
             <Facts items={[
@@ -100,10 +101,10 @@ export default function Performance() {
         </div>
       ))}
 
-      <h2 className="mt-2 font-semibold text-muted">{t("perf.disks")}</h2>
+      <h2 className="mt-2 text-base font-semibold">{t("perf.disks")}</h2>
       {disks.map((disk) => (
         <div key={disk.name} className="flex flex-col gap-2">
-          <Chart title={t("perf.disk", { name: disk.name })} detail={`${t("perf.active")} ${Math.round(disk.active)} %`}
+          <Chart icon={HardDrive} color={series[1]} title={t("perf.disk", { name: disk.name })} detail={`${t("perf.active")} ${Math.round(disk.active)} %`}
             values={history[`disk ${disk.name}`] ?? []} />
           <Card>
             <Facts items={[
@@ -116,21 +117,20 @@ export default function Performance() {
         </div>
       ))}
 
-      <Card>
-        <h2 className="mb-2 font-semibold">{t("perf.adapters")}</h2>
+      <Section icon={Network} title={t("perf.adapters")}>
         {network.map((adapter) => (
           <div key={adapter.name} className="flex justify-between border-t border-border py-1">
             <span>{adapter.name}</span>
             <span className="tabular-nums">↓ {rate(adapter.download)} · ↑ {rate(adapter.upload)}</span>
           </div>
         ))}
-      </Card>
+      </Section>
 
       <Card className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">{t("perf.connections", { n: matching.length })}</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><Plug size={18} className="text-accent" />{t("perf.connections", { n: matching.length })}</h2>
           <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("perf.search")} aria-label={t("perf.search")}
-            className="w-64 rounded-md border border-border bg-surface px-2 py-1" />
+            className="field w-64" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

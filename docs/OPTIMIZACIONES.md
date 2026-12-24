@@ -314,7 +314,7 @@ Desactiva el análisis de pantalla para acciones con IA.
 
 Reversible desde el historial, que guarda el valor anterior.
 
-### Tema oscuro
+### Tema de Windows
 
 Usa el tema oscuro en aplicaciones y en Windows.
 
@@ -323,7 +323,7 @@ Usa el tema oscuro en aplicaciones y en Windows.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` → `AppsUseLightTheme` = `0`; `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` → `SystemUsesLightTheme` = `0`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Desactivar transparencias
+### Transparencias
 
 Fondos opacos en la barra de tareas y los menús.
 
@@ -332,7 +332,7 @@ Fondos opacos en la barra de tareas y los menús.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize` → `EnableTransparency` = `0`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Desactivar animaciones de la barra de tareas
+### Animaciones de la barra de tareas
 
 La barra de tareas cambia sin animación.
 
@@ -341,7 +341,7 @@ La barra de tareas cambia sin animación.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `TaskbarAnimations` = `0`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Barra de tareas a la izquierda
+### Alineación de la barra de tareas
 
 Coloca Inicio a la izquierda.
 
@@ -350,7 +350,7 @@ Coloca Inicio a la izquierda.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `TaskbarAl` = `0`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Ocultar Vista de tareas
+### Botón Vista de tareas
 
 Quita el botón de la barra de tareas.
 
@@ -359,7 +359,7 @@ Quita el botón de la barra de tareas.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `ShowTaskViewButton` = `0`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Ocultar la búsqueda
+### Búsqueda en la barra de tareas
 
 Quita el cuadro de búsqueda de la barra de tareas.
 
@@ -377,7 +377,7 @@ Muestra los segundos.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `ShowSecondsInSystemClock` = `1`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Finalizar tarea en la barra
+### Opción «Finalizar tarea» en la barra
 
 Añade «Finalizar tarea» al menú de cada icono.
 
@@ -386,7 +386,7 @@ Añade «Finalizar tarea» al menú de cada icono.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings` → `TaskbarEndTask` = `1`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Mostrar extensiones
+### Extensiones de archivo
 
 El Explorador muestra .exe, .pdf…
 
@@ -395,7 +395,7 @@ El Explorador muestra .exe, .pdf…
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `HideFileExt` = `0`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Mostrar archivos ocultos
+### Archivos ocultos
 
 El Explorador muestra los ocultos.
 
@@ -404,7 +404,7 @@ El Explorador muestra los ocultos.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `Hidden` = `1`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Abrir en «Este equipo»
+### El Explorador se abre en
 
 El Explorador empieza en las unidades.
 
@@ -413,7 +413,7 @@ El Explorador empieza en las unidades.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `LaunchTo` = `1`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Vista compacta
+### Espaciado del Explorador
 
 Menos espacio entre elementos.
 
@@ -422,7 +422,7 @@ Menos espacio entre elementos.
 - Cambia: `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced` → `UseCompactMode` = `1`
 - Fuente: Valor que escribe la aplicación Configuración o el Explorador; Microsoft no lo documenta.
 
-### Sin avisos de «termina de configurar»
+### Avisos de «termina de configurar»
 
 Quita las pantallas que ofrecen servicios tras actualizar.
 

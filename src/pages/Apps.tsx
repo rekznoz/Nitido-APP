@@ -1,12 +1,14 @@
+import { AppWindow, Eraser, ListChecks, PackageX, RefreshCw, FileDown, Shield, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Checkbox, cn, Dialog } from "../components/ui";
+import { Bars, series } from "../components/chart";
+import { Alert, Badge, Button, Card, Checkbox, cn, Dialog, Empty, Loading, Section, Stat, Tabs } from "../components/ui";
 import { api, type InstalledApp, type Leftover, type Level, type UninstallOutcome } from "../lib/api";
 import { size } from "../lib/format";
 import { useStore, useT } from "../lib/store";
 
 const tabs = ["installed", "bloat", "leftovers"] as const;
 const levels: Level[] = ["conservative", "balanced", "advanced"];
-const control = "rounded-md border border-border bg-surface px-2 py-1.5";
+const control = "field";
 
 export default function Apps() {
   const t = useT();
@@ -33,7 +35,7 @@ export default function Apps() {
     if (tab === "leftovers") api.appLeftovers().then(setLeftovers).catch(fail);
   }, [tab, fail]);
 
-  if (!list) return <p className="text-muted">{t("loading")}</p>;
+  if (!list) return <Loading label={t("loading")} />;
 
   // The position in the backend's list is what identifies each application.
   const all = list.apps.map((app, index) => ({ app, index }));
@@ -74,8 +76,10 @@ export default function Apps() {
         <div className="text-muted">{[app.publisher, app.version, app.installed].filter(Boolean).join(" · ")}</div>
         {app.location && <div className="truncate text-xs text-muted" title={app.location}>{app.location}</div>}
         {app.advice && tab === "bloat" && <div>{app.advice.info[language]}</div>}
-        {app.broken && <div className="text-amber-500">{t("apps.broken")}</div>}
-        {app.protected && <div className="text-xs text-muted">{t("apps.protected")}</div>}
+        <div className="flex flex-wrap gap-1">
+          {app.broken && <Badge tone="warn">{t("apps.broken")}</Badge>}
+          {app.protected && <Badge tone="info" icon={Shield}>{t("apps.protected")}</Badge>}
+        </div>
       </div>
       <span className="shrink-0 tabular-nums text-muted">{app.size === null ? "" : size(app.size, language)}</span>
     </div>
@@ -83,28 +87,23 @@ export default function Apps() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
-        {tabs.map((id) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); setChosen(new Set()); }}
-            className={cn("border-b-2 px-3 py-1.5", tab === id ? "border-accent font-semibold text-accent" : "border-transparent")}>
-            {t(`apps.${id}`)}
-          </button>
-        ))}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Stat icon={AppWindow} label={t("apps.installed")} value={list.apps.length} />
+        <Stat icon={PackageX} tone="warn" label={t("apps.bloat")} value={suggested.length} />
+        <Stat icon={ListChecks} tone="info" label={t("apps.chosen")} value={chosen.size} />
       </div>
+      <Tabs value={tab} onChange={(id) => { setTab(id); setChosen(new Set()); }}
+        options={tabs.map((id) => ({ id, label: t(`apps.${id}`), icon: id === "installed" ? AppWindow : id === "bloat" ? PackageX : Eraser }))} />
 
-      {message && <div role="status" className="break-all rounded-md border border-accent/50 bg-accent/10 p-3">{message}</div>}
-      {outcomes.length > 0 && (
-        <div role="status" className="rounded-md border border-accent/50 bg-accent/10 p-3">
-          {outcomes.map((o) => <div key={o.name}>{t(`apps.${o.status}`, { name: o.name, error: o.error ?? "" })}</div>)}
-        </div>
-      )}
+      {message && <Alert tone="good">{message}</Alert>}
+      {outcomes.length > 0 && <Alert>{outcomes.map((o) => <div key={o.name}>{t(`apps.${o.status}`, { name: o.name, error: o.error ?? "" })}</div>)}</Alert>}
 
       {tab !== "leftovers" && (
         <div className="sticky -top-6 z-10 flex flex-wrap items-center gap-2 bg-bg py-2">
-          <Button variant="primary" disabled={busy || chosen.size === 0} onClick={() => setConfirming(true)}>{t("apps.uninstall", { n: chosen.size })}</Button>
-          <Button disabled={busy} onClick={refresh}>{t("apps.refresh")}</Button>
-          <Button onClick={() => api.exportApps().then((path) => setMessage(t("store.exported", { path }))).catch(fail)}>{t("apps.export")}</Button>
-          <span aria-live="polite">{busy ? t("apps.working") : t("apps.count", { n: list.apps.length })}</span>
+          <Button variant="primary" disabled={busy || chosen.size === 0} onClick={() => setConfirming(true)}><Trash2 size={15} />{t("apps.uninstall", { n: chosen.size })}</Button>
+          <Button disabled={busy} onClick={refresh}><RefreshCw size={15} />{t("apps.refresh")}</Button>
+          <Button onClick={() => api.exportApps().then((path) => setMessage(t("store.exported", { path }))).catch(fail)}><FileDown size={15} />{t("apps.export")}</Button>
+          <span aria-live="polite" className="ml-auto text-muted">{busy ? t("apps.working") : t("apps.count", { n: list.apps.length })}</span>
         </div>
       )}
 
@@ -120,6 +119,12 @@ export default function Apps() {
               {(["sortName", "sortSize", "sortDate"] as const).map((id) => <option key={id} value={id}>{t(`apps.${id}`)}</option>)}
             </select>
           </div>
+          {!needle && filter === "all" && (
+            <Section icon={ListChecks} title={t("apps.biggest")}>
+              <Bars color={series[0]} format={(v) => size(v, language)}
+                items={all.filter(({ app }) => app.size).sort((a, b) => b.app.size! - a.app.size!).slice(0, 8).map(({ app }) => ({ name: app.name, value: app.size! }))} />
+            </Section>
+          )}
           <Card>{installed.map(row)}</Card>
         </>
       )}
@@ -155,7 +160,7 @@ export default function Apps() {
       {tab === "leftovers" && (
         <>
           <p className="text-muted">{t("apps.leftoversIntro")}</p>
-          {leftovers?.length === 0 && <p>{t("apps.noLeftovers")}</p>}
+          {leftovers?.length === 0 && <Empty icon={Eraser}>{t("apps.noLeftovers")}</Empty>}
           {leftovers?.map((left, app) => (
             <Card key={left.name}>
               <h3 className="mb-1 font-semibold">{left.name}</h3>

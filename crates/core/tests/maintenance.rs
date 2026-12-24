@@ -65,9 +65,6 @@ fn what_this_computer_reports() {
     let volumes = diagnose::volumes();
     println!("volumes {volumes:?}");
     assert!(volumes.iter().any(|v| v.drive == "C:"));
-    let disks = diagnose::disks().unwrap();
-    println!("disks {disks:?}");
-    assert!(!disks.is_empty());
     let drivers = diagnose::drivers().unwrap();
     println!("drivers {}", drivers.len());
     for d in drivers.iter().filter(|d| d.problem != 0 || !d.signed) {
