@@ -43,7 +43,7 @@ export function advise(r: Readings, language: Language): Advice[] {
       { disk: [disk.letters.join(" "), disk.name].filter(Boolean).join(" · ") }, "maintenance", "disks");
   }
   if (r.maintenance?.pendingReboot.length) add("reboot", "health", "recommended", "reboot", {}, "maintenance");
-  if (r.system && r.system.build < 22000) add("windows10", "health", "recommended", "windows10", {}, "maintenance", "update");
+  if (r.system && !r.system.server && r.system.build < 22000) add("windows10", "health", "recommended", "windows10", {}, "maintenance", "update");
   const broken = (r.drivers ?? []).filter((d) => d.problem !== 0);
   if (broken.length) add("drivers", "health", "recommended", "drivers", { n: broken.length, names: names(broken.map((d) => d.device)) }, "maintenance", "drivers");
   const critical = (r.errors ?? []).filter((e) => e.critical && e.count > 1);
@@ -68,14 +68,15 @@ export function advise(r: Readings, language: Language): Advice[] {
   const orphans = enabled.filter((e) => e.missing);
   if (orphans.length) add("orphans", "performance", "recommended", "orphans", { n: orphans.length, names: names(orphans.map((e) => e.name)) }, "startup");
   const optional = enabled.filter((e) => e.class === "optional" && e.toggleable && !e.protected && !e.missing);
-  if (optional.length) add("startup", "performance", "optional", "startup", { n: optional.length, names: names(optional.map((e) => e.name)) }, "startup");
+  // On a server, nothing is suggested as dispensable: it may be part of what the server does.
+  if (optional.length && !r.system?.server) add("startup", "performance", "optional", "startup", { n: optional.length, names: names(optional.map((e) => e.name)) }, "startup");
   const lost = (r.services ?? []).filter((s) => s.thirdParty && s.missing);
   if (lost.length) add("services", "performance", "recommended", "services", { n: lost.length, names: names(lost.map((s) => s.display)) }, "services");
 
   const unfinished = (r.apps ?? []).filter((a) => a.broken);
   if (unfinished.length) add("broken", "apps", "recommended", "broken", { n: unfinished.length, names: names(unfinished.map((a) => a.name)) }, "apps");
   const bloat = (r.apps ?? []).filter((a) => a.removable && a.advice?.level === "conservative");
-  if (bloat.length) add("bloat", "apps", "optional", "bloat", { n: bloat.length, names: names(bloat.map((a) => a.name)) }, "apps");
+  if (bloat.length && !r.system?.server) add("bloat", "apps", "optional", "bloat", { n: bloat.length, names: names(bloat.map((a) => a.name)) }, "apps");
 
   const ads = (r.privacy ?? []).filter((p) => p.category === "ads" && p.compatible && p.private === false);
   if (ads.length) add("ads", "privacy", "optional", "ads", { n: ads.length, names: names(ads.map((p) => p.name[language])) }, "privacy");

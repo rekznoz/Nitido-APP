@@ -8,6 +8,7 @@ const control = "field";
 
 export default function Startup() {
   const t = useT();
+  const server = useStore((s) => s.server);
   const fail = useStore((s) => s.fail);
   const [entries, setEntries] = useState<StartupEntry[]>();
   const [search, setSearch] = useState("");
@@ -43,6 +44,7 @@ export default function Startup() {
         <Stat icon={PowerOff} tone="neutral" label={t("startup.stopped")} value={entries.filter((e) => !e.enabled).length} />
         <Stat icon={Shield} tone="info" label={t("startup.guarded")} value={entries.filter((e) => e.protected).length} />
       </div>
+      {server && <Alert tone="warn">{t("server.careful")}</Alert>}
       <Alert>{t("startup.intro")} {t("startup.serviceHint")}</Alert>
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("startup.search")} aria-label={t("startup.search")}

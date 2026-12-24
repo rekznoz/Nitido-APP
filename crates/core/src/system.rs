@@ -17,7 +17,11 @@ pub struct SystemInfo {
     pub gpus: Vec<String>,
     pub reboot_pending: bool,
     pub elevated: bool,
+    /// Windows Server, where several client features do not exist.
+    pub server: bool,
 }
+
+const CURRENT_VERSION: &str = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -92,8 +96,29 @@ pub fn is_elevated() -> bool {
     unsafe { windows_sys::Win32::UI::Shell::IsUserAnAdmin() != 0 }
 }
 
+/// `InstallationType` is "Client", "Server" or "Server Core".
+pub fn is_server() -> bool {
+    local_machine_string(CURRENT_VERSION, "InstallationType").is_some_and(|t| is_server_type(&t))
+}
+
+pub fn is_server_type(installation: &str) -> bool {
+    installation.starts_with("Server")
+}
+
+/// The registry's `ProductName` still says "Windows 10" on Windows 11, so the build decides.
+pub fn windows_name(build: u32, server: bool) -> &'static str {
+    match (server, build) {
+        (true, 26100..) => "Windows Server 2025",
+        (true, 20348..) => "Windows Server 2022",
+        (true, _) => "Windows Server",
+        (false, 22000..) => "Windows 11",
+        (false, _) => "Windows 10",
+    }
+}
+
 pub fn info() -> SystemInfo {
-    let current = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+    let current = CURRENT_VERSION;
+    let server = is_server();
     let build: u32 = local_machine_string(current, "CurrentBuildNumber")
         .and_then(|b| b.parse().ok())
         .unwrap_or(0);
@@ -104,14 +129,9 @@ pub fn info() -> SystemInfo {
     let cpus = system.as_ref().map(|s| s.cpus()).unwrap_or_default();
     SystemInfo {
         host: System::host_name().unwrap_or_default(),
-        // The registry's ProductName still says "Windows 10" on Windows 11, so the build decides.
         windows: format!(
             "{} {}",
-            if build >= 22000 {
-                "Windows 11"
-            } else {
-                "Windows 10"
-            },
+            windows_name(build, server),
             local_machine_string(current, "DisplayVersion").unwrap_or_default()
         ),
         edition: local_machine_string(current, "EditionID").unwrap_or_default(),
@@ -124,6 +144,7 @@ pub fn info() -> SystemInfo {
         gpus: gpus(),
         reboot_pending: reboot_pending(),
         elevated: is_elevated(),
+        server,
     }
 }
 

@@ -1,6 +1,6 @@
 # Nítido
 
-Aplicación para optimizar Windows 10 y 11. Windows Server 2025 está entre los objetivos, pero no se ha probado.
+Aplicación para optimizar Windows 10, Windows 11 y Windows Server 2025 (con Experiencia de escritorio; Server Core no). En Server solo se ha probado de forma automática, no en un servidor con roles en producción.
 
 Mantenimiento de Windows 10 y 11 en Rust + Tauri 2: local, gratuito, sin cuentas ni telemetría. Nombre provisional. Versión 0.2.0, en desarrollo: ver [arquitectura y estado](docs/ARQUITECTURA.md) y [lo que no está verificado](docs/ARQUITECTURA.md#16-seguridad-pruebas-y-distribución).
 

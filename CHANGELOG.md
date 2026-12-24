@@ -2,6 +2,7 @@
 
 ## 0.2.0 (sin publicar)
 
+- Windows Server 2025 (con escritorio): se reconoce, no ofrece funciones propias de Windows 10/11 ni puntos de restauración y avisa antes de desactivar cosas.
 - Avisos opcionales de unidad casi llena y disco dañado, desactivados por defecto.
 - Interfaz rediseñada, con gráficos, colores por situación y los dos estados de cada ajuste a la vista.
 - Análisis inteligente: recomendaciones agrupadas y justificadas, sin aplicar nada.

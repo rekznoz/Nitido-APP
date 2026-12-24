@@ -9,6 +9,8 @@ export type Page = "home" | "analysis" | "performance" | "processes" | "cleanup"
 interface State {
   page: Page;
   settings: Settings;
+  /** Windows Server: some client features are absent and changes need more care. */
+  server: boolean;
   error: string | null;
   /** The tab a page should open on, when something links to one. */
   tab: string | null;
@@ -30,10 +32,12 @@ export const useStore = create<State>((set, get) => ({
   page: "home",
   settings: { language: navigator.language.startsWith("es") ? "es" : "en", theme: "system", refreshSeconds: 2, alerts: false },
   error: null,
+  server: false,
   tab: null,
   go: (page, tab) => set({ page, tab: tab ?? null, error: null }),
   fail: (error) => set({ error: String(error) }),
   load: async () => {
+    api.systemInfo().then((info) => set({ server: info.server })).catch(() => {});
     const settings = await api.getSettings();
     set({ settings });
     applyTheme(settings);

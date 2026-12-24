@@ -283,7 +283,11 @@ pub struct Service {
 
 pub fn catalog() -> Vec<Service> {
     let raw = all().unwrap_or_default();
-    let rules = rules();
+    let mut rules = rules();
+    // Servers are commonly administered through the remote registry.
+    if crate::system::is_server() {
+        rules.retain(|r| r.name != "RemoteRegistry");
+    }
     let mut services: Vec<Service> = raw
         .iter()
         .map(|s| {

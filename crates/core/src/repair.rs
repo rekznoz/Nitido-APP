@@ -81,6 +81,10 @@ impl Repair {
             Repair::Optimize { drive } => {
                 fixed("defrag.exe", &[&volume(drive)?.drive, "/O", "/U", "/V"])
             }
+            // Windows Server has no System Restore.
+            Repair::RestorePoint if crate::system::is_server() => Err(io::Error::other(
+                "Windows Server does not offer restore points",
+            )),
             Repair::RestorePoint => Ok(None),
         }
     }

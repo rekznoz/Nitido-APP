@@ -52,7 +52,8 @@ export default function Dashboard() {
         </Alert>
       ))}
       {info.rebootPending && <Alert tone="warn">{t("home.reboot")}</Alert>}
-      {info.build < 22000 && <Alert tone="warn">{t("home.win10")}</Alert>}
+      {!info.server && info.build < 22000 && <Alert tone="warn">{t("home.win10")}</Alert>}
+      {info.server && <Alert>{t("server.note")}</Alert>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Power} tone="info" label={t("nav.startup")} value={startup?.on ?? "…"} hint={startup && t("home.startupHint", { total: startup.total })} onClick={() => go("startup")} />

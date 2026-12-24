@@ -33,6 +33,7 @@ type Start = (repair: Repair) => void;
 
 function Repairs({ start, busy }: { start: Start; busy: boolean }) {
   const t = useT();
+  const server = useStore((s) => s.server);
   const fail = useStore((s) => s.fail);
   return (
     <>
@@ -45,10 +46,12 @@ function Repairs({ start, busy }: { start: Start; busy: boolean }) {
         ))}
       </Card>
       <Card>
+        {server ? <p className="py-2 text-muted">{t("server.noRestore")}</p> : (
         <Action title={t("maint.restorePoint")} info={t("maint.restorePointInfo")}>
           <Button disabled={busy} onClick={() => start("restorePoint")}>{t("maint.create")}</Button>
         </Action>
-        {(["restore", "protection", "troubleshoot"] as const).map((id) => (
+        )}
+        {(server ? (["troubleshoot"] as const) : (["restore", "protection", "troubleshoot"] as const)).map((id) => (
           <Action key={id} title={t(`maint.${id}`)} info={t(`maint.${id}Info`)}>
             <Button onClick={() => api.openWindowsTool(id).catch(fail)}>{t("maint.open")}</Button>
           </Action>

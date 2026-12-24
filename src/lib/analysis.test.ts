@@ -28,6 +28,15 @@ describe("smart analysis", () => {
     }
   });
 
+  it("suggests nothing as dispensable on a server", () => {
+    const found = advise(readings({
+      system: { server: true, build: 20348 },
+      startup: [{ enabled: true, missing: false, class: "optional", toggleable: true, protected: false, name: "A" }],
+      apps: [{ removable: true, broken: false, name: "B", advice: { level: "conservative" } }],
+    }), "es");
+    expect(found).toEqual([]);
+  });
+
   it("counts only the cleaning that would be preselected", () => {
     const rule = { selectedByDefault: true, needsAdmin: false, blockedBy: null, files: 1, bytes: GB };
     const found = advise(readings({ cleanup: { rules: [rule, { ...rule, selectedByDefault: false }], bins: [] } }), "en");

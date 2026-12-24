@@ -8,7 +8,7 @@ export type Localized = Record<Language, string>;
 
 export interface SystemInfo {
   host: string; windows: string; edition: string; build: number; cpu: string; cores: number;
-  gpus: string[]; rebootPending: boolean; elevated: boolean;
+  gpus: string[]; rebootPending: boolean; elevated: boolean; server: boolean;
 }
 export interface Disk { mount: string; total: number; free: number }
 export interface ProcessInfo { pid: number; name: string; cpu: number; memory: number }

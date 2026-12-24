@@ -1,6 +1,6 @@
 ﻿# End to end: opens a portable copy, visits every page and measures the program's own cost.
 # It only navigates: no switch, delete or repair button is pressed. Needs an unlocked desktop.
-param([Parameter(Mandatory)][string]$Exe)
+param([Parameter(Mandatory)][string]$Exe, [string]$Expect)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 if (Get-Process nitido -ErrorAction SilentlyContinue) { throw 'Close Nitido first: only one copy can run.' }
@@ -42,6 +42,16 @@ try {
         throw 'the interface did not load'
     }
     "interface ready: {0:N1} s" -f $clock.Elapsed.TotalSeconds
+    # For example the Windows version that the start page must show.
+    if ($Expect) {
+        $seen = $null
+        for ($i = 0; $i -lt 100 -and -not $seen; $i++) {
+            $seen = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+                Where-Object { $_.Current.Name -like "*$Expect*" } | Select-Object -First 1
+            if (-not $seen) { Start-Sleep -Milliseconds 100 }
+        }
+        if (-not $seen) { $failures += "the start page does not mention $Expect" }
+    }
 
     foreach ($page in $pages) {
         $button = Wait-Until $page

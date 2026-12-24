@@ -138,9 +138,28 @@ pub fn find(id: &str) -> Option<Setting> {
     settings().into_iter().find(|s| s.id == id)
 }
 
+/// Features of the desktop editions that Windows Server does not ship.
+const CLIENT_ONLY: [&str; 10] = [
+    "start-suggestions",
+    "lockscreen-ads",
+    "promoted-apps",
+    "widgets",
+    "news-interests",
+    "sync-settings",
+    "spotlight",
+    "copilot",
+    "recall",
+    "click-to-do",
+];
+
 impl Setting {
     pub fn compatible(&self, build: u32) -> bool {
-        self.min_build.is_none_or(|min| build >= min)
+        self.compatible_on(build, crate::system::is_server())
+    }
+
+    pub fn compatible_on(&self, build: u32, server: bool) -> bool {
+        !(server && CLIENT_ONLY.contains(&self.id.as_str()))
+            && self.min_build.is_none_or(|min| build >= min)
             && self.max_build.is_none_or(|max| build <= max)
     }
 

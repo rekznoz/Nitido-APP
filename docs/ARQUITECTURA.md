@@ -219,3 +219,7 @@ La interfaz solo muestra secciones que funcionan.
 ## Avisos opcionales
 
 Desactivados por defecto. Al activarlos el programa se queda en la bandeja y revisa, un minuto después y luego cada media hora, las unidades con menos del 10 % libre y los discos en riesgo (`alerts.rs`). Cada situación se avisa una vez, y otra si empeora o reaparece. Se usan las notificaciones de Windows, que exigen la clave `HKCU\Software\Classes\AppUserModelId\Nitido.App`; se crea al activar los avisos y se borra al desactivarlos. Desinstalar con los avisos activados deja esa clave.
+
+## Windows Server 2025
+
+Se admite con Experiencia de escritorio; Server Core no, porque la interfaz necesita WebView2. Se detecta por `InstallationType`. En un servidor no se ofrecen los ajustes de funciones que solo trae Windows 10/11, ni puntos de restauración (no existen), ni la regla del Registro remoto; el análisis no sugiere nada como prescindible y Arranque y Servicios avisan. La CI abre el programa en `windows-2025` y recorre todas las páginas. **No se ha probado en un servidor real con roles**, ni se han verificado allí los ajustes aplicados.

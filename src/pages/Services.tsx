@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApplyDialog, startName, useDescribe } from "../components/changes";
-import { Badge, Card, cn, Loading } from "../components/ui";
+import { Alert, Badge, Card, cn, Loading } from "../components/ui";
 import { api, type Change, type Service } from "../lib/api";
 import { useStore, useT } from "../lib/store";
 
@@ -8,6 +8,7 @@ const control = "field";
 
 export default function Services() {
   const t = useT();
+  const server = useStore((s) => s.server);
   const language = useStore((s) => s.settings.language);
   const fail = useStore((s) => s.fail);
   const [services, setServices] = useState<Service[]>();
@@ -27,6 +28,7 @@ export default function Services() {
 
   return (
     <div className="flex flex-col gap-3">
+      {server && <Alert tone="warn">{t("server.careful")}</Alert>}
       <p className="text-muted">{t("svc.intro")}</p>
       <div className="flex flex-wrap gap-2">
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("svc.search")} aria-label={t("svc.search")} className={cn(control, "min-w-56 flex-1")} />
