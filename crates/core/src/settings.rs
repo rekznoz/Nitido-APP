@@ -25,6 +25,8 @@ pub struct Settings {
     pub language: Language,
     pub theme: Theme,
     pub refresh_seconds: u8,
+    /// Notices about full drives and damaged disks; off unless asked for.
+    pub alerts: bool,
 }
 
 impl Default for Settings {
@@ -33,6 +35,7 @@ impl Default for Settings {
             language: Language::default(),
             theme: Theme::default(),
             refresh_seconds: 2,
+            alerts: false,
         }
     }
 }
