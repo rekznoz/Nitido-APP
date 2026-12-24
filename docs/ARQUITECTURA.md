@@ -215,3 +215,7 @@ La interfaz solo muestra secciones que funcionan.
 ## Qué ha cambiado
 
 `snapshot.rs` guarda en `reference.json` (carpeta de datos) el arranque, el tipo de inicio de los servicios de terceros y de los que tienen regla, y el estado de los ajustes de privacidad y personalización. Comparar solo lee. Un grupo que no se pudo leer en alguno de los dos lados se omite, para que un fallo de lectura no parezca una eliminación. La referencia solo se guarda cuando la persona lo pide.
+
+## Avisos opcionales
+
+Desactivados por defecto. Al activarlos el programa se queda en la bandeja y revisa, un minuto después y luego cada media hora, las unidades con menos del 10 % libre y los discos en riesgo (`alerts.rs`). Cada situación se avisa una vez, y otra si empeora o reaparece. Se usan las notificaciones de Windows, que exigen la clave `HKCU\Software\Classes\AppUserModelId\Nitido.App`; se crea al activar los avisos y se borra al desactivarlos. Desinstalar con los avisos activados deja esa clave.
