@@ -442,10 +442,13 @@ pub fn get_settings(state: Shared<'_>) -> Settings {
 }
 
 #[tauri::command]
-pub fn save_settings(state: Shared<'_>, settings: Settings) -> Result<(), String> {
+pub fn save_settings(app: AppHandle, state: Shared<'_>, settings: Settings) -> Result<(), String> {
     settings
         .save(&state.data.join("settings.json"))
-        .map_err(text)
+        .map_err(text)?;
+    // Turning notices on or off shows or removes the tray icon.
+    crate::desktop::apply(&app);
+    Ok(())
 }
 
 /// Runs `work` on a lazily created sampler held in `slot`.
