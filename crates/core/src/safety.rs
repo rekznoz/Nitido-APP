@@ -4,6 +4,7 @@ use std::os::windows::ffi::{OsStrExt, OsStringExt};
 use std::path::{Component, Path, PathBuf, Prefix};
 
 use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, HANDLE, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Storage::FileSystem::GetLongPathNameW;
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FileDispositionInfo, GetFileInformationByHandle, GetFinalPathNameByHandleW,
     SetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION, DELETE, FILE_ATTRIBUTE_DIRECTORY,
@@ -42,8 +43,24 @@ pub fn is_within(root: &Path, path: &Path) -> bool {
     }
 }
 
+/// Spells out 8.3 names (`PROGRA~1`), which Windows accepts but never reports back. Junctions
+/// are not followed. A path that cannot be expanded is returned as it is.
+fn long(path: &Path) -> PathBuf {
+    let mut wide: Vec<u16> = path.as_os_str().encode_wide().collect();
+    wide.push(0);
+    let mut buffer = vec![0u16; 32768];
+    // SAFETY: a NUL-terminated input and the length of the output buffer are passed.
+    let length =
+        unsafe { GetLongPathNameW(wide.as_ptr(), buffer.as_mut_ptr(), buffer.len() as u32) }
+            as usize;
+    if length == 0 || length >= buffer.len() {
+        return path.to_path_buf();
+    }
+    std::ffi::OsString::from_wide(&buffer[..length]).into()
+}
+
 pub fn is_safe_root(root: &Path) -> bool {
-    let Some(candidate) = parts(root) else {
+    let Some(candidate) = parts(&long(root)) else {
         return false;
     };
     if candidate.len() < 2 {
@@ -64,7 +81,7 @@ pub fn is_safe_root(root: &Path) -> bool {
     let contains_protected = containers
         .iter()
         .flatten()
-        .filter_map(|p| parts(p))
+        .filter_map(|p| parts(&long(p)))
         .any(|p| p.starts_with(&candidate));
 
     // Nothing inside these can be a root either.
@@ -81,7 +98,7 @@ pub fn is_safe_root(root: &Path) -> bool {
     let inside_forbidden = trees
         .iter()
         .flatten()
-        .filter_map(|p| parts(p))
+        .filter_map(|p| parts(&long(p)))
         .any(|p| candidate.starts_with(&p));
 
     !contains_protected && !inside_forbidden
@@ -169,7 +186,8 @@ pub fn delete_file(root: &Path, path: &Path, size: u64, modified: u64, commit: b
         return Outcome::Failed;
     }
     let final_path = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..length]));
-    if !is_within(root, &final_path) {
+    // The final path always uses long names.
+    if !is_within(&long(root), &final_path) {
         return Outcome::Outside;
     }
     if !commit {

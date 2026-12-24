@@ -83,6 +83,50 @@ fn protected_folders_are_never_roots() {
     }
 }
 
+/// The 8.3 spelling, or the same path where the drive has short names turned off.
+fn short(path: &Path) -> PathBuf {
+    use std::os::windows::ffi::{OsStrExt, OsStringExt};
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let mut buffer = [0u16; 1024];
+    // SAFETY: a NUL-terminated input and the length of the output buffer are passed.
+    let length = unsafe {
+        windows_sys::Win32::Storage::FileSystem::GetShortPathNameW(
+            wide.as_ptr(),
+            buffer.as_mut_ptr(),
+            buffer.len() as u32,
+        )
+    } as usize;
+    assert!(length > 0 && length < buffer.len(), "short path");
+    std::ffi::OsString::from_wide(&buffer[..length]).into()
+}
+
+#[test]
+fn short_names_neither_block_cleaning_nor_bypass_protection() {
+    let (_guard, root) = temp();
+    let folder = root.join("a folder with a long name");
+    old_file(&folder.join("file.tmp"), &[0; 8]);
+    let folder = short(&folder);
+    let cancel = AtomicBool::new(false);
+    let preview = scan(
+        &rule(),
+        std::slice::from_ref(&folder),
+        &NOT_RUNNING,
+        &cancel,
+    );
+    let done = clean(
+        &rule(),
+        &preview,
+        &HashSet::new(),
+        false,
+        &NOT_RUNNING,
+        &cancel,
+    );
+    assert_eq!((done.deleted, done.skipped), (1, 0));
+
+    let programs = PathBuf::from(std::env::var_os("ProgramFiles").expect("program files"));
+    assert!(!safety::is_safe_root(&short(&programs)));
+}
+
 #[test]
 fn containment_is_by_component() {
     let root = Path::new(r"C:\a\temp");
