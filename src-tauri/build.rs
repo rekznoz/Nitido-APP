@@ -31,6 +31,8 @@ const COMMANDS: &[&str] = &[
     "remove_exclusion",
     "export_storage",
     "open_windows_tool",
+    "test_alert",
+    "start_with_windows",
     "changes",
     "save_reference",
     "list_privacy",
