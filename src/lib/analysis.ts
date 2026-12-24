@@ -1,6 +1,6 @@
 // What the smart analysis recommends, from readings the other pages already use. Pure: it decides
 // nothing on the computer and only points to where each thing can be reviewed.
-import type { DiskHealth, Driver, InstalledApp, MaintenanceStatus, Metrics, PrivacyItem, Recurring, ScanResult, Service, StartupEntry, SystemInfo, UpdateResult } from "./api";
+import type { Changes, DiskHealth, Driver, InstalledApp, MaintenanceStatus, Metrics, PrivacyItem, Recurring, ScanResult, Service, StartupEntry, SystemInfo, UpdateResult } from "./api";
 import type { Key, Language } from "./i18n";
 import { size } from "./format";
 import { canClean } from "./selection";
@@ -9,7 +9,7 @@ import type { Page } from "./store";
 export interface Readings {
   disks?: DiskHealth[]; system?: SystemInfo; maintenance?: MaintenanceStatus; metrics?: Metrics;
   startup?: StartupEntry[]; apps?: InstalledApp[]; privacy?: PrivacyItem[]; services?: Service[];
-  drivers?: Driver[]; errors?: Recurring[]; updates?: UpdateResult[]; cleanup?: ScanResult;
+  drivers?: Driver[]; changes?: Changes; errors?: Recurring[]; updates?: UpdateResult[]; cleanup?: ScanResult;
 }
 
 export const areas = ["health", "space", "performance", "apps", "privacy"] as const;
@@ -79,6 +79,9 @@ export function advise(r: Readings, language: Language): Advice[] {
 
   const ads = (r.privacy ?? []).filter((p) => p.category === "ads" && p.compatible && p.private === false);
   if (ads.length) add("ads", "privacy", "optional", "ads", { n: ads.length, names: names(ads.map((p) => p.name[language])) }, "privacy");
+
+  const moved = r.changes?.differences ?? [];
+  if (moved.length) add("changes", "health", "optional", "changes", { n: moved.length, names: names(moved.map((d) => d.name[language])) }, "changes");
 
   return found.sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level));
 }
