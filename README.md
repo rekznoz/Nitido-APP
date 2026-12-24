@@ -2,7 +2,7 @@
 
 Aplicación para optimizar Windows 10 y 11. Windows Server 2025 está entre los objetivos, pero no se ha probado.
 
-Mantenimiento de Windows 10 y 11 en Rust + Tauri 2: local, gratuito, sin cuentas ni telemetría. Nombre provisional. Versión 0.1.0, en desarrollo: ver [arquitectura y estado](docs/ARQUITECTURA.md) y [lo que no está verificado](docs/ARQUITECTURA.md#16-seguridad-pruebas-y-distribución).
+Mantenimiento de Windows 10 y 11 en Rust + Tauri 2: local, gratuito, sin cuentas ni telemetría. Nombre provisional. Versión 0.2.0, en desarrollo: ver [arquitectura y estado](docs/ARQUITECTURA.md) y [lo que no está verificado](docs/ARQUITECTURA.md#16-seguridad-pruebas-y-distribución).
 
 ## Qué hace hoy
 
@@ -25,7 +25,7 @@ Los cambios de arranque del equipo piden permiso por UAC. La limpieza de carpeta
 `Nitido_<versión>_x64-setup.exe` instala para todo el equipo (pide administrador). El zip portable no instala nada, pero necesita WebView2, que Windows 11 ya incluye; si falta, el instalador lo descarga de Microsoft. Los archivos no están firmados: comprueba su huella con `SHA256SUMS.txt`.
 
 ```powershell
-Get-FileHash .\Nitido_0.1.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Nitido_0.2.0_x64-setup.exe -Algorithm SHA256
 ```
 
 No hay actualizaciones automáticas ni comprobación de versiones.
