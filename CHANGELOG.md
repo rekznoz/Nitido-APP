@@ -1,7 +1,8 @@
 # Registro de cambios
 
-## Sin publicar
+## 0.2.0 (sin publicar)
 
+- Avisos opcionales de unidad casi llena y disco dañado, desactivados por defecto.
 - Interfaz rediseñada, con gráficos, colores por situación y los dos estados de cada ajuste a la vista.
 - Análisis inteligente: recomendaciones agrupadas y justificadas, sin aplicar nada.
 - «Qué ha cambiado»: compara arranque, servicios y privacidad con una referencia guardada.
