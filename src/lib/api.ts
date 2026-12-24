@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Language } from "./i18n";
 
 export type Theme = "system" | "light" | "dark";
-export interface Settings { language: Language; theme: Theme; refreshSeconds: number }
+export interface Settings { language: Language; theme: Theme; refreshSeconds: number; alerts: boolean }
 export type Localized = Record<Language, string>;
 
 export interface SystemInfo {
@@ -166,6 +166,8 @@ export const api = {
   flushDns: () => invoke<void>("flush_dns"),
   runRepair: (repair: Repair) => invoke<number>("run_repair", { repair }),
   batteryHealth: () => invoke<{ design: number; full: number; cycles: number | null }>("battery_health"),
+  testAlert: () => invoke<void>("test_alert"),
+  startWithWindows: () => invoke<boolean>("start_with_windows"),
   changes: () => invoke<Changes>("changes"),
   saveReference: () => invoke<void>("save_reference"),
   listPrivacy: () => invoke<PrivacyItem[]>("list_privacy"),
