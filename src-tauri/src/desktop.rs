@@ -1,15 +1,19 @@
-//! The optional launcher and keyboard modules: shortcuts, tray icon, launcher window and the
-//! commands that configure them. With both off, closing the window ends the program.
-use std::collections::HashMap;
+//! The optional resident modules (launcher, keyboard, notices): shortcuts, tray icon, launcher
+//! window and the commands that configure them. With all off, closing the window ends the program.
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::Duration;
 
+use nitido_core::alerts::{self, Volume};
 use nitido_core::elevate::{self, Request};
 use nitido_core::history::{History, Operation};
 use nitido_core::hotkeys::{self, Action, Listener};
 use nitido_core::keymap::{self, Mapping};
 use nitido_core::launcher::{self, App};
 use nitido_core::modules::{self, Keyboard, Launcher, Layout};
+use nitido_core::settings::Settings;
+use nitido_core::{smart, system};
 use serde::Serialize;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -48,8 +52,12 @@ impl Desktop {
         modules::load(&keyboard_file(&self.data))
     }
 
+    fn settings(&self) -> Settings {
+        Settings::load(&self.data.join("settings.json"))
+    }
+
     fn resident(&self) -> bool {
-        self.launcher().enabled || self.keyboard().enabled
+        self.launcher().enabled || self.keyboard().enabled || self.settings().alerts
     }
 }
 
@@ -149,7 +157,13 @@ fn tray(app: &AppHandle, wanted: bool) -> tauri::Result<()> {
                 ..
             } = event
             {
-                toggle_launcher(tray.app_handle());
+                let app = tray.app_handle();
+                // With only notices on, there is no launcher to open.
+                if app.state::<Desktop>().launcher().enabled {
+                    toggle_launcher(app);
+                } else {
+                    show_main(app);
+                }
             }
         });
     if let Some(icon) = app.default_window_icon() {
@@ -160,7 +174,7 @@ fn tray(app: &AppHandle, wanted: bool) -> tauri::Result<()> {
 }
 
 /// Registers the shortcuts of the enabled modules and shows or removes the tray icon.
-fn apply(app: &AppHandle) {
+pub fn apply(app: &AppHandle) {
     let desktop = app.state::<Desktop>();
     let (launcher, keyboard) = (desktop.launcher(), desktop.keyboard());
     let failed = desktop.listener.set(
@@ -170,10 +184,63 @@ fn apply(app: &AppHandle) {
     if let Ok(mut slot) = desktop.failed.lock() {
         *slot = failed;
     }
-    let _ = tray(app, launcher.enabled || keyboard.enabled);
+    let _ = tray(app, desktop.resident());
+    if desktop.settings().alerts {
+        let _ = alerts::register();
+    } else {
+        alerts::unregister();
+    }
+}
+
+/// Looks for something to tell and tells what is new.
+fn check(data: &std::path::Path, language: nitido_core::settings::Language) {
+    let volumes: Vec<Volume> = system::fixed_drives()
+        .into_iter()
+        .map(|d| Volume {
+            mount: d.mount.trim_end_matches('\\').to_string(),
+            total: d.total,
+            free: d.free,
+        })
+        .collect();
+    let file = data.join("alerts.json");
+    let told: BTreeSet<String> = modules::load(&file);
+    let (new, mut remember) =
+        alerts::fresh(alerts::current(&volumes, &smart::disks(), language), &told);
+    for notice in &new {
+        // A notice that could not be shown is tried again next time.
+        if alerts::show(notice).is_err() {
+            remember.remove(&notice.key);
+        }
+    }
+    if let Ok(bytes) = serde_json::to_vec(&remember) {
+        let _ = std::fs::write(&file, bytes);
+    }
+}
+
+/// Checks a minute after notices are on, then every half hour, while the program runs.
+fn watch(data: PathBuf) {
+    std::thread::spawn(move || {
+        let mut wait = Duration::from_secs(60);
+        let mut waited = Duration::ZERO;
+        let tick = Duration::from_secs(15);
+        loop {
+            std::thread::sleep(tick);
+            let settings = Settings::load(&data.join("settings.json"));
+            if !settings.alerts {
+                (wait, waited) = (Duration::from_secs(60), Duration::ZERO);
+                continue;
+            }
+            waited += tick;
+            if waited >= wait {
+                check(&data, settings.language);
+                (wait, waited) = (Duration::from_secs(30 * 60), Duration::ZERO);
+            }
+        }
+    });
 }
 
 pub fn setup(app: &AppHandle, data: PathBuf) {
+    watch(data.clone());
     let handle = app.clone();
     app.manage(Desktop {
         data,
@@ -361,4 +428,32 @@ pub(crate) fn revert_keymap(history: &History, id: i64, json: &str) -> Result<()
     let previous: Option<Vec<u8>> = serde_json::from_str(json).map_err(text)?;
     elevate::run(&Request::RestoreKeymap(previous)).map_err(text)?;
     history.mark_reverted(id).map_err(text)
+}
+
+#[tauri::command]
+pub async fn test_alert(state: Shared<'_>) -> Result<(), String> {
+    let language = Settings::load(&state.data.join("settings.json")).language;
+    blocking(move || {
+        let (title, body) = match language {
+            nitido_core::settings::Language::Es => {
+                ("Aviso de prueba", "Así se verán los avisos de Nítido.")
+            }
+            nitido_core::settings::Language::En => {
+                ("Test notice", "This is how Nítido's notices look.")
+            }
+        };
+        alerts::register().map_err(text)?;
+        alerts::show(&alerts::Notice {
+            key: "test".into(),
+            title: title.into(),
+            body: body.into(),
+        })
+        .map_err(text)
+    })
+    .await
+}
+
+#[tauri::command]
+pub fn start_with_windows() -> bool {
+    starts_with_windows()
 }
