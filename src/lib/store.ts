@@ -28,7 +28,7 @@ function applyTheme(settings: Settings) {
 
 export const useStore = create<State>((set, get) => ({
   page: "home",
-  settings: { language: navigator.language.startsWith("es") ? "es" : "en", theme: "system", refreshSeconds: 2 },
+  settings: { language: navigator.language.startsWith("es") ? "es" : "en", theme: "system", refreshSeconds: 2, alerts: false },
   error: null,
   tab: null,
   go: (page, tab) => set({ page, tab: tab ?? null, error: null }),
