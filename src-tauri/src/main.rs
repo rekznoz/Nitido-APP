@@ -83,6 +83,8 @@ fn main() {
             storage_commands::remove_exclusion,
             storage_commands::export_storage,
             storage_commands::open_windows_tool,
+            desktop::test_alert,
+            desktop::start_with_windows,
             tune_commands::changes,
             tune_commands::save_reference,
             tune_commands::list_privacy,
