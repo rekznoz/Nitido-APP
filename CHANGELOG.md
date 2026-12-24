@@ -4,6 +4,7 @@
 
 - Interfaz rediseñada, con gráficos, colores por situación y los dos estados de cada ajuste a la vista.
 - Análisis inteligente: recomendaciones agrupadas y justificadas, sin aplicar nada.
+- «Qué ha cambiado»: compara arranque, servicios y privacidad con una referencia guardada.
 - Salud de discos: SMART (SATA), registro de salud NVMe y temperatura, sin permisos de administrador.
 
 ## 0.1.0 (sin publicar)
