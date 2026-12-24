@@ -14,6 +14,7 @@ const checks = {
   privacy: async (): Promise<Readings> => ({ privacy: await api.listPrivacy() }),
   services: async (): Promise<Readings> => ({ services: await api.listServices() }),
   drivers: async (): Promise<Readings> => ({ drivers: await api.listDrivers() }),
+  changes: async (): Promise<Readings> => ({ changes: await api.changes() }),
   events: async (): Promise<Readings> => {
     const [errors, updates] = await Promise.all([api.recurringErrors(), api.updateHistory()]);
     return { errors, updates };
