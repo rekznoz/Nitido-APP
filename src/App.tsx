@@ -1,4 +1,4 @@
-import { Activity, AppWindow, Cog, Layers, ShieldCheck, HardDrive, History, House, ListTree, Power, ScanSearch, Settings as Gear, Sparkles, Trash2, Wrench, Palette, LayoutGrid, Keyboard as KeyboardIcon, type LucideIcon } from "lucide-react";
+import { Activity, AppWindow, GitCompare, Cog, Layers, ShieldCheck, HardDrive, History, House, ListTree, Power, ScanSearch, Settings as Gear, Sparkles, Trash2, Wrench, Palette, LayoutGrid, Keyboard as KeyboardIcon, type LucideIcon } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Alert, cn, IconChip, Loading } from "./components/ui";
 import { useStore, useT, type Page } from "./lib/store";
@@ -6,6 +6,7 @@ import Cleanup from "./pages/Cleanup";
 
 // Loaded on demand: the dashboard brings the charting library with it.
 const Analysis = lazy(() => import("./pages/Analysis"));
+const Changes = lazy(() => import("./pages/Changes"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Performance = lazy(() => import("./pages/Performance"));
 const Processes = lazy(() => import("./pages/Processes"));
@@ -29,7 +30,7 @@ const groups: [string | null, [Page, LucideIcon][]][] = [
   ["system", [["startup", Power], ["apps", AppWindow], ["services", Cog], ["maintenance", Wrench]]],
   ["privacy", [["privacy", ShieldCheck], ["profiles", Layers]]],
   ["custom", [["personalize", Palette], ["launcher", LayoutGrid], ["keyboard", KeyboardIcon]]],
-  [null, [["history", History], ["settings", Gear]]],
+  [null, [["changes", GitCompare], ["history", History], ["settings", Gear]]],
 ];
 const icons = Object.fromEntries(groups.flatMap(([, pages]) => pages)) as Record<Page, LucideIcon>;
 
@@ -99,6 +100,7 @@ export default function App() {
             {page === "personalize" && <Personalize />}
             {page === "launcher" && <LauncherSettings />}
             {page === "keyboard" && <Keyboard />}
+            {page === "changes" && <Changes />}
             {page === "history" && <HistoryPage />}
             {page === "settings" && <SettingsPage />}
           </Suspense>
