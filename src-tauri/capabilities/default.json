@@ -38,6 +38,8 @@
     "allow-remove-exclusion",
     "allow-export-storage",
     "allow-open-windows-tool",
+    "allow-changes",
+    "allow-save-reference",
     "allow-list-privacy",
     "allow-list-services",
     "allow-power-schemes",
