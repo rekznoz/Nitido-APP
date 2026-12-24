@@ -112,6 +112,8 @@ export interface Service {
   rule: { suggested: "manual" | "disabled"; info: Text; effect: Text } | null;
 }
 export interface PowerScheme { id: string; name: string; active: boolean }
+export interface Difference { kind: "startup" | "service" | "setting"; name: Text; before: Text | null; after: Text | null }
+export interface Changes { taken: number | null; differences: Difference[] }
 export interface Profile { id: string; name: Text; info: Text; changes: Change[] }
 export interface ProfileView { profile: Profile; custom: boolean; pending: Change[] }
 export interface ChangeOutcome { change: Change; ok: boolean; error: string | null }
@@ -164,6 +166,8 @@ export const api = {
   flushDns: () => invoke<void>("flush_dns"),
   runRepair: (repair: Repair) => invoke<number>("run_repair", { repair }),
   batteryHealth: () => invoke<{ design: number; full: number; cycles: number | null }>("battery_health"),
+  changes: () => invoke<Changes>("changes"),
+  saveReference: () => invoke<void>("save_reference"),
   listPrivacy: () => invoke<PrivacyItem[]>("list_privacy"),
   listServices: () => invoke<Service[]>("list_services"),
   powerSchemes: () => invoke<PowerScheme[]>("power_schemes"),
