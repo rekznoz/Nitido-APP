@@ -12,7 +12,7 @@ Set-Content (Join-Path $work 'portable.txt') 'test' -Encoding ascii
 Set-Content (Join-Path $work 'data\settings.json') '{"language":"es","theme":"dark","refreshSeconds":2}' -Encoding ascii
 
 $pages = 'Inicio', 'Análisis inteligente', 'Rendimiento', 'Procesos', 'Limpieza', 'Almacenamiento', 'Arranque', 'Aplicaciones', 'Privacidad',
-    'Servicios', 'Perfiles', 'Mantenimiento', 'Personalización', 'Lanzador', 'Teclado', 'Historial y restauración', 'Configuración'
+    'Servicios', 'Perfiles', 'Mantenimiento', 'Personalización', 'Lanzador', 'Teclado', 'Qué ha cambiado', 'Historial y restauración', 'Configuración'
 $failures = @()
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process (Join-Path $work 'nitido.exe') -PassThru
@@ -51,6 +51,10 @@ try {
         # The start page is headed by the computer's name, not by its own.
         if ($page -ne 'Inicio' -and -not (Wait-Until $page -Heading)) { $failures += "$page (no heading)" }
         elseif ($app.HasExited) { throw "closed on $page" }
+        # A page can show its heading and still have had a command refused or fail.
+        $errors = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) |
+            Where-Object { $_.Current.Name -like 'No se pudo completar*' } | Select-Object -First 1
+        if ($errors) { $failures += "$page ($($errors.Current.Name))" }
     }
 
     # Cost while idle on a page that does not poll.
