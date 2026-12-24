@@ -1,4 +1,5 @@
 //! Windows maintenance logic, independent of the user interface.
+pub mod alerts;
 pub mod apps;
 pub mod autostart;
 pub mod bloat;
