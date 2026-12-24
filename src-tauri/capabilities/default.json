@@ -38,6 +38,8 @@
     "allow-remove-exclusion",
     "allow-export-storage",
     "allow-open-windows-tool",
+    "allow-test-alert",
+    "allow-start-with-windows",
     "allow-changes",
     "allow-save-reference",
     "allow-list-privacy",
