@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { api, type Settings } from "./api";
 import { translate, type Key } from "./i18n";
 
-export type Page = "home" | "analysis" | "performance" | "processes" | "cleanup" | "storage" | "startup" | "apps" | "privacy" | "services" | "profiles" | "maintenance" | "personalize" | "launcher" | "keyboard" | "history" | "settings";
+export type Page = "home" | "analysis" | "performance" | "processes" | "cleanup" | "storage" | "startup" | "apps" | "privacy" | "services" | "profiles" | "maintenance" | "personalize" | "launcher" | "keyboard" | "changes" | "history" | "settings";
 
 interface State {
   page: Page;
