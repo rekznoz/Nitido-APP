@@ -17,9 +17,17 @@ $failures = @()
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $app = Start-Process (Join-Path $work 'nitido.exe') -PassThru
 try {
-    while ($app.MainWindowHandle -eq 0 -and $clock.Elapsed.TotalSeconds -lt 30) { Start-Sleep -Milliseconds 100; $app.Refresh() }
-    if ($app.MainWindowHandle -eq 0) { throw 'no window' }
-    $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+    # Found by its class: the process also owns an invisible helper window that
+    # MainWindowHandle sometimes returns instead.
+    $mine = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $app.Id)),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty, 'Tauri Window')))
+    $root = $null
+    while (-not $root -and $clock.Elapsed.TotalSeconds -lt 30) {
+        Start-Sleep -Milliseconds 100
+        $root = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children, $mine)
+    }
+    if (-not $root) { throw 'no window' }
     function Find($name, [switch]$Heading) {
         $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
         $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition) | Where-Object {
@@ -35,9 +43,8 @@ try {
         }
     }
     if (-not (Wait-Until 'Configuración')) {
-        $app.Refresh()
         $seen = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition)
-        "window '$($root.Current.Name)' ($($root.Current.ClassName)), handle now $($app.MainWindowHandle), $($seen.Count) elements after $([int]$clock.Elapsed.TotalSeconds) s:"
+        "window '$($root.Current.Name)' ($($root.Current.ClassName)), $($seen.Count) elements after $([int]$clock.Elapsed.TotalSeconds) s:"
         $seen | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -First 15
         throw 'the interface did not load'
     }
