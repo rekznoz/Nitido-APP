@@ -29,7 +29,13 @@ fn only_fixed_tools_on_known_volumes() {
     }
     let check = Repair::CheckDisk { drive: "E:".into() };
     assert!(check.command(&volumes).is_err(), "needs NTFS");
-    assert!(Repair::RestorePoint.command(&volumes).unwrap().is_none());
+    // There are no restore points on Windows Server, so the request is refused there.
+    let restore = Repair::RestorePoint.command(&volumes);
+    if nitido_core::system::is_server() {
+        assert!(restore.is_err());
+    } else {
+        assert!(restore.unwrap().is_none());
+    }
 
     let request = Request::Repair(optimize("C:"));
     assert_eq!(elevate::decode(&elevate::encode(&request)), Some(request));
